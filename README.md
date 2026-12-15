@@ -17,7 +17,8 @@ is totally real, `𝔭` is any prime of `F`, and `R` is an Eichler order of leve
 It extends `sage.modular.btquotients.btquotient`. `BruhatTitsQuotientNF`
 subclasses `BruhatTitsQuotient` and keeps its interface (`genus`,
 `get_graph`, `get_fundom_graph`, `plot`, `get_vertex_list`, stabilizers, ...).
-It needs only Sage and PARI, not Magma.
+It needs only Sage and PARI, not Magma. It has been tested with SageMath 10.6
+(used for the computations of the article) and 10.9 (PARI 2.17.4).
 
 ```python
 sage: from btquotients_nf import BruhatTitsQuotientNF
@@ -52,7 +53,9 @@ Tabulation of the 𝔭-adically uniformized Shimura curves of genus ≤ 3
 - `sage summarize.sage OUTDIR 3` prints Table 1 and writes `genus_le_3.jsonl`;
   `sage compare_voight.sage shimbound-tables.txt genus_le_3.jsonl FIELDS.json`
   compares it with Voight's list of Shimura curves of genus ≤ 2.
-- `check_signatures.m` (Magma) checks the curves where we differ from Voight.
+- `check_signatures.m` (Magma) checks the curves where we differ from Voight,
+  and `check_norm_one_genus.m` computes the genus of the norm-one group from
+  Magma's group of units of totally positive norm.
 - `sage export_graphs.sage [IN] [OUT] [NCPUS] [STACK_GB]` recomputes the quotient
   graphs of the triples of genus ≤ 3, with the orders of the stabilizers of
   their vertices and edges, and writes `data/graphs_genus_le_3.jsonl`. It takes
@@ -66,11 +69,32 @@ genus ≤ 3 (field, ideals, genus, numbers of vertices and edges, Euler
 characteristic); `graphs_genus_le_3.jsonl` has the same rows together with the
 quotient graphs: `vertices` (stabilizer order `stab`, including −1, and the
 valuation `val` of the determinant of the representative) and `edges`
-(endpoints `s`, `t` and stabilizer order `stab`). `type_numbers.json` gives, for
-each of these triples, the number of conjugacy classes of maximal
-`O_F[1/𝔭]`-orders. When it is 2 (67 triples), `Γ` depends on the choice of
-the maximal order, which PARI's `alginit` makes at random. The two choices give
-different quotient graphs with the same genus, and the stored graph is the one
-found by the tabulation run. `all_candidates.jsonl.gz` has the 16366 candidates with their
+(endpoints `s`, `t` and stabilizer order `stab`).
+
+The group `Γ` depends on the choice of the Eichler order `R`. Its conjugacy
+classes over `O_F[1/𝔭]` are indexed by the narrow class group of `F` modulo
+squares and the classes of the primes dividing `𝔭𝔑⁻` (and those dividing `𝔑⁺`
+to an odd power). For 67 of the 945 triples there are two classes, and the two
+groups give different quotient graphs, with the same genus and Euler
+characteristic. For these triples `types` contains the graph of each class, and
+`neighbour` is the prime used to obtain it (see `type_representatives`).
+`type_numbers.json` lists the number of classes for every triple. The maximal
+order is computed by PARI with a fixed random seed, so the computations are
+reproducible. In the tabulation run, the order depended on PARI's random state.
+For these 67 triples `tabulated_size` records the size of the graph found
+then; it is always one of the graphs in `types`.
+`all_candidates.jsonl.gz` has the 16366 candidates with their
 status (`computed` or `genus_exceeds_bound`) and running times. The full run took
 about 95 core-hours.
+
+## License
+
+Copyright © 2025–2026 Marc Masdeu and Eloi Torrents.
+
+The scripts, the data and the website in this repository are released under
+the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/)
+(CC BY 4.0); see `LICENSE`. If you use them, please cite the article.
+
+The module `btquotients_nf.py` builds on, and subclasses, the module
+`sage.modular.btquotients` of SageMath (GPL-2.0-or-later). It keeps the GPL
+notice in its header.

@@ -13,10 +13,13 @@ Gamma \\ T_p has genus <= 3:
   cv   index of the curve X_{pN^-, N^+} (several triples may give the same curve)
   V    vertices: [|Gamma_v|, v_p(det)]   E  edges: [source, target, |Gamma_e|]
   nv   1 if the curve is missing from Voight's list of curves of genus <= 2
-  ty   type number of maximal O_F[1/p]-orders (Cl^+(F) modulo squares and the
-       classes of the primes dividing pN^- and those exactly dividing N^+ to an
-       odd power); when it is 2, Gamma depends on the choice of R and the graph
-       shown is one of two (with the same genus)
+  ty   type number: the number of conjugacy classes of Eichler O_F[1/p]-orders
+       of level N^+ (Cl^+(F) modulo squares and the classes of the primes
+       dividing pN^- and of those dividing N^+ to an odd power). When it is
+       2, Gamma depends on the choice of R
+  G    when ty > 1: the graphs of all the types, as a list of [V, E, q], where
+       q is the norm of the prime used to obtain the order (0 for the order
+       computed by PARI); V and E above are those of the first one
   t    running time of the computation of the quotient, in seconds
 """
 import json
@@ -61,9 +64,15 @@ for r in rows:
         "V": [[v["stab"], v["val"]] for v in r["vertices"]],
         "E": [[e["s"], e["t"], e["stab"]] for e in r["edges"]],
         "nv": nv, "t": r["time"],
-        "ty": TYPES[json.dumps([r["label"], r["P"]["gens"], r["Nminus"]["gens"],
-                               r["Nplus"]["gens"]])],
+        "ty": r["type_number"],
     })
+    assert r["type_number"] == TYPES[json.dumps([r["label"], r["P"]["gens"],
+                                                r["Nminus"]["gens"], r["Nplus"]["gens"]])]
+    if r["type_number"] > 1:
+        out[-1]["G"] = [[[[v["stab"], v["val"]] for v in g["vertices"]],
+                         [[e["s"], e["t"], e["stab"]] for e in g["edges"]],
+                         g["neighbour"]["norm"] if g["neighbour"] else 0]
+                        for g in r["types"]]
     assert len(out[-1]["V"]) == r["num_vertices"]
     assert len(out[-1]["E"]) == r["num_edges"]
     assert len(out[-1]["E"]) - len(out[-1]["V"]) + 1 == r["genus"]

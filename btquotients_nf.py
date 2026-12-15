@@ -84,6 +84,7 @@ from sage.misc.misc_c import prod
 from sage.misc.verbose import verbose
 from sage.modular.btquotients.btquotient import (BruhatTitsQuotient,
                                                  BruhatTitsTree, Edge, Vertex)
+from sage.modules.free_module import VectorSpace
 from sage.modules.free_module_element import vector
 from sage.rings.finite_rings.finite_field_constructor import GF
 from sage.rings.infinity import Infinity
@@ -817,7 +818,7 @@ class LocalSplitting(SageObject):
         self.basis = list(basis)
         self.B = self.basis[0].parent()
         self._coords = coords
-        self._rng = random.Random(seed)
+        self._rng = random.Random(int(seed))
         self.prec = 0
         self._init_mod_q()
 
@@ -952,6 +953,20 @@ class BruhatTitsQuotientNF(BruhatTitsQuotient):
       (default: `1`), the level of `R`
     - ``seed`` -- integer (default: `0`) used for the random choices of the
       local splittings
+    - ``neighbour`` -- a prime ideal `\mathfrak{q}` of `F` not dividing
+      `\mathfrak{p}\mathfrak{N}^-\mathfrak{N}^+`, or ``None`` (default).
+      If given, the maximal order computed by PARI is replaced by its
+      `\mathfrak{q}`-neighbour (see :meth:`type_representatives`)
+
+    .. NOTE::
+
+        The group `\Gamma` depends on the choice of `R`: the conjugacy
+        classes of Eichler `\mathcal{O}_F[1/\mathfrak{p}]`-orders of level
+        `\mathfrak{N}^+` are in bijection with the group of
+        :meth:`type_number` elements, and different classes may give
+        non-isomorphic quotient graphs (with the same genus). The maximal
+        order is computed by PARI with a fixed random seed, so the result is
+        reproducible; the other classes are obtained with ``neighbour``.
 
     EXAMPLES::
 
@@ -985,7 +1000,7 @@ class BruhatTitsQuotientNF(BruhatTitsQuotient):
         0
     """
     @staticmethod
-    def __classcall__(cls, P, Nminus=1, Nplus=1, seed=0):
+    def __classcall__(cls, P, Nminus=1, Nplus=1, seed=0, neighbour=None):
         r"""
         Ensure uniqueness.
 
@@ -998,9 +1013,12 @@ class BruhatTitsQuotientNF(BruhatTitsQuotient):
         F = P.number_field()
         Nminus = F.ideal(Nminus)
         Nplus = F.ideal(Nplus)
-        return UniqueRepresentation.__classcall__(cls, P, Nminus, Nplus, seed)
+        if neighbour is not None:
+            neighbour = F.ideal(neighbour)
+        return UniqueRepresentation.__classcall__(cls, P, Nminus, Nplus,
+                                                  int(seed), neighbour)
 
-    def __init__(self, P, Nminus, Nplus, seed=0):
+    def __init__(self, P, Nminus, Nplus, seed=0, neighbour=None):
         r"""
         Initialize ``self``.
 
@@ -1025,6 +1043,12 @@ class BruhatTitsQuotientNF(BruhatTitsQuotient):
                              "with discriminant %s" % Nminus)
         if Nplus + P * Nminus != F.ideal(1):
             raise ValueError("Nplus must be coprime to P*Nminus")
+        if neighbour is not None:
+            if not neighbour.is_prime():
+                raise ValueError("neighbour must be a prime ideal")
+            if neighbour + P * Nminus * Nplus != F.ideal(1):
+                raise ValueError("neighbour must be coprime to P*Nminus*Nplus")
+        self._neighbour = neighbour
         self._F = F
         self._P = P
         self._p = P
@@ -1081,7 +1105,7 @@ class BruhatTitsQuotientNF(BruhatTitsQuotient):
             sage: X._cache_key() == BruhatTitsQuotientNF(5, 13)._cache_key()
             True
         """
-        return hash((self._P, self._Nminus, self._Nplus, self._seed))
+        return hash((self._P, self._Nminus, self._Nplus, self._seed, self._neighbour))
 
     def __eq__(self, other):
         r"""
@@ -1092,7 +1116,8 @@ class BruhatTitsQuotientNF(BruhatTitsQuotient):
         """
         if not isinstance(other, BruhatTitsQuotientNF):
             return False
-        return (self._P, self._Nminus, self._Nplus) == (other._P, other._Nminus, other._Nplus)
+        return ((self._P, self._Nminus, self._Nplus, self._neighbour)
+                == (other._P, other._Nminus, other._Nplus, other._neighbour))
 
     def __ne__(self, other):
         return not self.__eq__(other)
@@ -1170,7 +1195,15 @@ class BruhatTitsQuotientNF(BruhatTitsQuotient):
         n = self._degree
         nf = F.pari_nf()
         PR = [Q.pari_prime() for Q, _ in self._Nminus.factor()]
-        al = pari.alginit(nf, [2, [PR, [1] * len(PR)], [1] * n], 'x')
+        # alginit makes random choices, and different maximal orders may give
+        # non-conjugate groups Gamma: fix PARI's random state, so that the
+        # computation is reproducible
+        state = pari.getrand()
+        pari.setrand(1)
+        try:
+            al = pari.alginit(nf, [2, [PR, [1] * len(PR)], [1] * n], 'x')
+        finally:
+            pari.setrand(state)
         relpol = pari.algsplittingfield(al)[0]
         c0, c1, c2 = [F(c) for c in pari.Vecrev(relpol)]
         assert c2 == 1
@@ -1198,6 +1231,10 @@ class BruhatTitsQuotientNF(BruhatTitsQuotient):
         Omax = self._lll_reduce_basis(Omax)
         self._Omax_basis = Omax
         self._Omax_mat_inv = Matrix(QQ, [self._quat_to_Q(o) for o in Omax]).inverse()
+        if self._neighbour is not None:
+            Omax = self._lll_reduce_basis(self._neighbour_order(Omax, self._neighbour))
+            self._Omax_basis = Omax
+            self._Omax_mat_inv = Matrix(QQ, [self._quat_to_Q(o) for o in Omax]).inverse()
         # Eichler order of level Nplus
         R = Omax
         for Q, k in self._Nplus.factor():
@@ -1216,6 +1253,149 @@ class BruhatTitsQuotientNF(BruhatTitsQuotient):
                             for l in range(n)]
         self._splitting = LocalSplitting(self._loc, Omax, self._coords_max,
                                          seed=self._seed)
+
+    def _Q_to_quat(self, v):
+        r"""
+        Inverse of :meth:`_quat_to_Q`.
+        """
+        n = self._degree
+        F = self._F
+        a = F.gen()
+        B = self._B
+        c = [sum(v[t * n + l] * a ** l for l in range(n)) for t in range(4)]
+        return B(c)
+
+    def _neighbour_order(self, Omax, Q):
+        r"""
+        Return a `\ZZ`-basis of the `\mathfrak{q}`-neighbour of the maximal
+        order with basis ``Omax``: the left order of the right ideal
+        `I=\{x\in R^{\max} : \iota_\mathfrak{q}(x)\in\left(\begin{smallmatrix}
+        \mathfrak{q}&\mathfrak{q}\\ * & *\end{smallmatrix}\right)\}`, of reduced
+        norm `\mathfrak{q}`, computed as `\mathfrak{q}^{-1}I\bar I`.
+
+        EXAMPLES::
+
+            sage: x = polygen(QQ, 'x')
+            sage: F.<a> = NumberField(x^4 - 5*x^2 + 5)
+            sage: X = BruhatTitsQuotientNF(F.ideal(a), 1)
+            sage: Q = X.type_representatives()[1]; Q.norm()
+            4
+            sage: Y = BruhatTitsQuotientNF(F.ideal(a), 1, neighbour=Q)
+            sage: sorted([X.get_num_verts(), Y.get_num_verts()])     # long time
+            [2, 6]
+            sage: X.genus() == Y.genus() == 0                          # long time
+            True
+        """
+        dim = len(Omax)
+        locQ = LocalPrimeData(Q)
+        spl = LocalSplitting(locQ, Omax, self._coords_max, seed=self._seed)
+        r = locQ.coord_rank()
+        rows = []
+        for b in Omax:
+            m = spl.iota(b, 1)
+            rows.append(locQ.loc_coords(m[0, 0], 1) + locQ.loc_coords(m[0, 1], 1))
+        rels = locQ.loc_relations(1)
+        rels = [list(t) + [0] * r for t in rels] + [[0] * r + list(t) for t in rels]
+        M = Matrix(ZZ, rows + rels)
+        ker = M.left_kernel().basis_matrix()
+        L = ker.matrix_from_columns(range(dim)).hermite_form(include_zero_rows=False)
+        I = [sum(c * b for c, b in zip(row, Omax)) for row in L.rows()]
+        assert len(I) == dim
+        gens = [t * u * w.conjugate() for t in (Q ** -1).basis() for u in I for w in I]
+        M = Matrix(QQ, [self._quat_to_Q(g) for g in gens])
+        den = M.denominator()
+        H = (den * M).change_ring(ZZ).hermite_form(include_zero_rows=False)
+        O = [self._Q_to_quat(row / den) for row in H.rows()]
+        assert len(O) == dim
+
+        def disc(basis):
+            return Matrix(QQ, dim, dim, [(u * w.conjugate()).reduced_trace().trace()
+                                         for u in basis for w in basis]).det()
+        assert disc(O) == disc(Omax)
+        return O
+
+    def _type_group(self):
+        r"""
+        Return the data describing the group that classifies the conjugacy
+        classes of Eichler `\mathcal{O}_F[1/\mathfrak{p}]`-orders of level
+        `\mathfrak{N}^+`: the quotient of the narrow class group of `F` by
+        the squares and by the classes of the primes dividing
+        `\mathfrak{p}\mathfrak{N}^-` and of the primes dividing
+        `\mathfrak{N}^+` to an odd power (by strong approximation).
+
+        OUTPUT: a function mapping an ideal to its class modulo squares (a
+        vector over `\GF{2}`), and the subspace spanned by the relations.
+        """
+        F = self._F
+        n = self._degree
+        bnf = F.pari_bnf()
+        bnr = pari.bnrinit(bnf, pari([1, [1] * n]))
+        cyc = [ZZ(c) for c in bnr[4][1]]
+        ev = [i for i, c in enumerate(cyc) if c % 2 == 0]
+        V = VectorSpace(GF(2), len(ev))
+
+        def cls(I):
+            v = pari.bnrisprincipal(bnr, I.pari_hnf(), 0)
+            return V([ZZ(v[i]) for i in ev])
+        prs = [self._P] + [Q for Q, _ in self._Nminus.factor()]
+        prs += [Q for Q, k in self._Nplus.factor() if k % 2]
+        W = V.subspace([cls(Q) for Q in prs])
+        return cls, V, W
+
+    def type_number(self):
+        r"""
+        Return the number of conjugacy classes of Eichler
+        `\mathcal{O}_F[1/\mathfrak{p}]`-orders of level `\mathfrak{N}^+` in
+        `B`. When it is larger than `1`, the group `\Gamma`, and possibly the
+        quotient graph, depend on the choice of `R`.
+
+        EXAMPLES::
+
+            sage: x = polygen(QQ, 'x')
+            sage: F.<a> = NumberField(x^4 - 5*x^2 + 5)
+            sage: BruhatTitsQuotientNF(F.ideal(a), 1).type_number()
+            2
+            sage: BruhatTitsQuotientNF(5, 13).type_number()
+            1
+        """
+        if self._degree == 1:
+            return 1
+        cls, V, W = self._type_group()
+        return 2 ** (V.dimension() - W.dimension())
+
+    def type_representatives(self, bound=10000):
+        r"""
+        Return a list of primes `\mathfrak{q}` (with ``None`` for the class
+        of ``self``) such that the orders obtained with ``neighbour`` equal to
+        them represent all the conjugacy classes of Eichler
+        `\mathcal{O}_F[1/\mathfrak{p}]`-orders of level `\mathfrak{N}^+`.
+
+        EXAMPLES::
+
+            sage: x = polygen(QQ, 'x')
+            sage: F.<a> = NumberField(x^4 - 5*x^2 + 5)
+            sage: X = BruhatTitsQuotientNF(F.ideal(a), 1)
+            sage: [Q if Q is None else Q.norm() for Q in X.type_representatives()]
+            [None, 4]
+        """
+        reps = [None]
+        if self.type_number() == 1:
+            return reps
+        cls, V, W = self._type_group()
+        seen = [V.zero()]
+        bad = self._P * self._Nminus * self._Nplus
+        # by Chebotarev, every coset of W contains the class of a prime
+        for Q in self._F.primes_of_bounded_norm_iter(bound):
+            if Q + bad != self._F.ideal(1):
+                continue
+            c = cls(Q)
+            if any(c - r in W for r in seen):
+                continue
+            reps.append(Q)
+            seen.append(c)
+            if len(reps) == self.type_number():
+                break
+        return reps
 
     def _quat_to_Q(self, x):
         r"""

@@ -67,6 +67,9 @@ dd{margin:0}
 .gnum{font-size:clamp(44px,6vw,72px);font-weight:800;font-stretch:112%;line-height:.9;float:right;margin:0 0 6px 16px;text-align:right}
 .gnum small{display:block;font-size:13px;font-weight:600;color:var(--grey);font-stretch:100%;line-height:1.3}
 .same a{margin-right:10px;white-space:nowrap}
+.types{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.tbtn{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.tbtn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #summary td,#summary th{text-align:right;padding-right:14px}
 #summary td:first-child,#summary th:first-child{text-align:left}
 #summary tfoot td{border-top:3px solid var(--ink);font-weight:700;border-bottom:0}
@@ -102,10 +105,12 @@ footer{border-top:3px solid var(--ink);color:var(--grey);font-size:14px}
 <div id="browse">
 <div class="filters">
 <label for="q">Field label<input type="search" id="q" placeholder="e.g. 2.2.97.1" autocomplete="off"></label>
+<label for="fpr">Rational prime <i>p</i> below 𝔭<input type="search" id="fpr" inputmode="numeric" placeholder="e.g. 5" autocomplete="off" style="width:7em"></label>
 <label for="fn">Degree<select id="fn"><option value="">All</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
 <label for="fg">Genus<select id="fg"><option value="">All</option><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
 <label class="chk" for="fp"><input type="checkbox" id="fp">𝔭 ramified or of degree &gt; 1</label>
 <label class="chk" for="fv"><input type="checkbox" id="fv">Not in Voight's list</label>
+<label class="chk" for="ft"><input type="checkbox" id="ft">Two conjugacy classes of orders</label>
 </div>
 <p class="count" id="count" aria-live="polite"><span id="status">Loading data…</span></p>
 <div class="scroll" id="listbox">
@@ -148,7 +153,7 @@ footer{border-top:3px solid var(--ink);color:var(--grey);font-size:14px}
 <h3>Data files</h3>
 <p style="margin:0">All files are in the <a href="https://github.com/mmasdeu/fundamentaldomains/tree/main/data">data directory</a> of the repository, one JSON record per line.</p>
 <dl style="margin-top:10px">
-<dt><a href="https://github.com/mmasdeu/fundamentaldomains/blob/main/data/graphs_genus_le_3.jsonl">graphs_genus_le_3.jsonl</a></dt><dd>The 945 triples of genus ≤ 3 with their quotient graphs: vertices with stabilizer orders, edges with endpoints and stabilizer orders.</dd>
+<dt><a href="https://github.com/mmasdeu/fundamentaldomains/blob/main/data/graphs_genus_le_3.jsonl">graphs_genus_le_3.jsonl</a></dt><dd>The 945 triples of genus ≤ 3 with their quotient graphs: vertices with stabilizer orders, edges with endpoints and stabilizer orders. For the 67 triples with two conjugacy classes of orders, there is one graph for each class.</dd>
 <dt><a href="https://github.com/mmasdeu/fundamentaldomains/blob/main/data/genus_le_3.jsonl">genus_le_3.jsonl</a></dt><dd>The same triples without the graphs: genus, number of vertices and edges, Euler characteristic, running time.</dd>
 <dt><a href="https://github.com/mmasdeu/fundamentaldomains/blob/main/data/all_candidates.jsonl.gz">all_candidates.jsonl.gz</a></dt><dd>All 16366 candidates allowed by the Selberg–Zograf bound and the outcome of each computation.</dd>
 <dt><a href="data.json">data.json</a></dt><dd>The compact file this page reads; its fields are described in <code>docs/build_data.py</code>.</dd>
@@ -175,7 +180,7 @@ True</pre>
 
 <footer class="band">
 <div class="wrap">
-<p style="margin:0">M. Masdeu and E. Torrents, Universitat Autònoma de Barcelona. Fields from the <a href="https://www.lmfdb.org">LMFDB</a>. Comparison with J. Voight, <i>Shimura curves of genus at most two</i>, Math. Comp. 78 (2009).</p>
+<p style="margin:0">M. Masdeu and E. Torrents, Universitat Autònoma de Barcelona. Code and data under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Fields from the <a href="https://www.lmfdb.org">LMFDB</a>. Comparison with J. Voight, <i>Shimura curves of genus at most two</i>, Math. Comp. 78 (2009).</p>
 </div>
 </footer>
 
@@ -185,7 +190,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sup = s => esc(s).replace(/\^(\d+)/g, '<sup>$1</sup>').replace(/ - /g, ' − ').replace(/^-/, '−');
 const SUPS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
-let D = [], shown = [], limit = 100, sel = -1, sortK = 'd', sortDir = 1;
+let D = [], shown = [], limit = 100, sel = -1, sortK = 'd', sortDir = 1, curType = 0;
 
 function poly(c) {
   const t = [];
@@ -199,11 +204,13 @@ function poly(c) {
 }
 const ideal = (I) => I[0] === 1 ? '(1)' : '(' + sup(I[1]) + ')';
 const ef = r => r.P[2] === 1 && r.P[3] === 1;
+const ratp = r => Math.round(r.P[0] ** (1 / r.P[3]));
 
 function rowsFor() {
   const q = $('#q').value.trim(), n = $('#fn').value, g = $('#fg').value;
-  const fp = $('#fp').checked, fv = $('#fv').checked;
-  const out = D.filter(r => (!q || r.f.includes(q)) && (!n || r.n == n) && (!g || r.g == g) && (!fp || !ef(r)) && (!fv || r.nv));
+  const pr = parseInt($('#fpr').value.trim(), 10);
+  const fp = $('#fp').checked, fv = $('#fv').checked, ft = $('#ft').checked;
+  const out = D.filter(r => (!q || r.f.includes(q)) && (!(pr > 0) || ratp(r) === pr) && (!n || r.n == n) && (!g || r.g == g) && (!fp || !ef(r)) && (!fv || r.nv) && (!ft || r.ty > 1));
   const key = {d: r => [r.n, r.d, r.f], p: r => [r.P[0]], m: r => [r.Nm[0]], l: r => [r.Np[0]], g: r => [r.g], v: r => [r.V.length, r.E.length]}[sortK];
   out.sort((a, b) => {
     const x = key(a), y = key(b);
@@ -217,14 +224,24 @@ function renderList() {
   shown = rowsFor();
   const body = $('#list tbody');
   body.innerHTML = shown.slice(0, limit).map(r =>
-    `<tr data-i="${r.i}" class="${r.i === sel ? 'on' : ''}" tabindex="0"><td>${esc(r.f)}${r.nv ? '<span class="tag">new</span>' : ''}</td><td class="num">${r.P[0]} (${r.P[2]},${r.P[3]})</td><td class="num">${r.Nm[0]}</td><td class="num">${r.Np[0]}</td><td class="num"><b>${r.g}</b></td><td class="num">${r.V.length} / ${r.E.length}</td></tr>`).join('');
+    `<tr data-i="${r.i}" class="${r.i === sel ? 'on' : ''}" tabindex="0"><td>${esc(r.f)}${r.nv ? '<span class="tag">new</span>' : ''}${r.ty > 1 ? '<span class="tag" style="background:var(--grey)">2 orders</span>' : ''}</td><td class="num">${r.P[0]} (${r.P[2]},${r.P[3]})</td><td class="num">${r.Nm[0]}</td><td class="num">${r.Np[0]}</td><td class="num"><b>${r.g}</b></td><td class="num">${r.V.length} / ${r.E.length}</td></tr>`).join('');
   $('#count').textContent = shown.length === D.length ? `All ${D.length} triples` : `${shown.length} of ${D.length} triples`;
   $('#more').hidden = shown.length <= limit;
 }
 
+const graphOf = (r, k) => r.G ? {V: r.G[k][0], E: r.G[k][1], q: r.G[k][2]} : {V: r.V, E: r.E, q: 0};
+
+function showType(k) {
+  const r = D[sel]; curType = k;
+  const g = graphOf(r, k);
+  for (const b of document.querySelectorAll('.tbtn')) b.setAttribute('aria-pressed', +b.dataset.k === k ? 'true' : 'false');
+  $('#qline').textContent = `${g.V.length} vertices, ${g.E.length} edges, χ(Γ) = ${r.chi.replace('-', '−')}`;
+  layout(g); draw();
+}
+
 function select(i, push) {
   if (!(i >= 0 && i < D.length)) return;
-  sel = i;
+  sel = i; curType = 0;
   for (const tr of document.querySelectorAll('#list tbody tr')) tr.classList.toggle('on', +tr.dataset.i === i);
   const r = D[i];
   const same = D.filter(x => x.cv === r.cv && x.i !== r.i);
@@ -234,15 +251,16 @@ function select(i, push) {
     <h3>${esc(r.f)}${r.nv ? '<span class="tag">not in Voight\'s list</span>' : ''}</h3>
     <dl>
       <dt>Field</dt><dd><a href="https://www.lmfdb.org/NumberField/${encodeURIComponent(r.f)}">${esc(r.f)}</a>: ${poly(r.c)}, discriminant ${r.d}, class number ${r.h}</dd>
-      <dt>Prime 𝔭</dt><dd>${ideal(r.P)}, norm ${r.P[0]}, e = ${r.P[2]}, f = ${r.P[3]}</dd>
+      <dt>Prime 𝔭</dt><dd>${ideal(r.P)}, above <i>p</i> = ${ratp(r)}, norm ${r.P[0]}, e = ${r.P[2]}, f = ${r.P[3]}</dd>
       <dt>𝔑⁻</dt><dd>${ideal(r.Nm)}${r.Nm[0] > 1 ? ', norm ' + r.Nm[0] : ''}</dd>
       <dt>𝔑⁺</dt><dd>${ideal(r.Np)}${r.Np[0] > 1 ? ', norm ' + r.Np[0] : ''}</dd>
-      <dt>Quotient</dt><dd>${r.V.length} vertices, ${r.E.length} edges, χ(Γ) = ${esc(r.chi).replace('-', '−')}</dd>
+      <dt>Quotient</dt><dd id="qline"></dd>
       <dt>Curve</dt><dd><i>X</i><sub>𝔭𝔑⁻, 𝔑⁺</sub>, ${curveD}, N𝔑 = ${r.Np[0]}</dd>
       <dt>Same curve</dt><dd class="same">${same.length ? same.map(x => `<a href="#t${x.i}">at 𝔭 of norm ${x.P[0]}</a>`).join('') : '𝔇 is prime, so this is its only 𝔭-adic uniformization'}</dd>
       <dt>Time</dt><dd>${r.t} s for the fundamental domain</dd>
-    </dl>${r.ty > 1 ? '<p class="cap" style="margin-top:12px">Here the maximal orders of <i>B</i> over 𝒪<sub><i>F</i></sub>[1/𝔭] fall into two conjugacy classes, so Γ depends on the choice of <i>R</i>. The graph shown is one of the two possible quotients. Both have the same genus.</p>' : ''}`;
-  layout(r); draw();
+    </dl>${r.ty > 1 ? `<div class="types" role="group" aria-label="Conjugacy class of the order">${r.G.map((g, k) => `<button class="tbtn" data-k="${k}" aria-pressed="false">Order ${k + 1}: ${g[0].length} vertices</button>`).join('')}</div><p class="cap">Here the Eichler orders of level 𝔑⁺ over 𝒪<sub><i>F</i></sub>[1/𝔭] fall into ${r.ty} conjugacy classes. The groups Γ are not conjugate, and each class has its own quotient graph. Order 1 is the one PARI computes. Order 2 is its neighbour at a prime of norm ${r.G[1][2]}. The genus and χ(Γ) agree.</p>` : ''}`;
+  for (const b of document.querySelectorAll('.tbtn')) b.addEventListener('click', () => showType(+b.dataset.k));
+  showType(0);
   if (push && location.hash !== '#t' + i) history.replaceState(null, '', '#t' + i);
 }
 
@@ -338,7 +356,7 @@ function summary() {
 }
 
 // ---------- events
-for (const id of ['#q', '#fn', '#fg', '#fp', '#fv']) $(id).addEventListener('input', () => { limit = 100; renderList(); });
+for (const id of ['#q', '#fpr', '#fn', '#fg', '#fp', '#fv', '#ft']) $(id).addEventListener('input', () => { limit = 100; renderList(); });
 $('#more').addEventListener('click', () => { limit += 100; renderList(); });
 $('#list thead').addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return;

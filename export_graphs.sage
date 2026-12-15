@@ -9,6 +9,9 @@
 #     "edges": [{"id": j, "s": i1, "t": i2, "stab": |Gamma_e|}, ...]
 #     describing the quotient graph Gamma \ T_p (stabilizer orders include
 #     -1), and "boundary": the number of vertex identifications (= genus).
+#     "types" lists the graphs of all the conjugacy classes of Eichler
+#     O_F[1/p]-orders (more than one when "type_number" > 1); "vertices" and
+#     "edges" are those of the first one, the order computed by PARI.
 # Rows already present in OUT are skipped, so the run can be resumed.
 
 import sys
@@ -38,44 +41,52 @@ def ideal_from_data(F, d):
     return F.ideal([F(sage_eval(s, locals={'phi': F.gen()})) for s in d["gens"]])
 
 
-def graph_of(r, attempts=8):
-    """
-    Compute the quotient graph of the triple ``r``.
+def one_graph(X):
+    X.compute_quotient()
+    V = X.get_vertex_list()
+    E = X.get_edge_list()
+    vs = X.get_vertex_stabs()
+    es = X.get_edge_stabilizers()
+    chi = X.euler_characteristic()
+    assert chi == X.expected_euler_characteristic()
+    return {"vertices": [{"id": int(v.label), "stab": len(s), "val": int(v.valuation)}
+                         for v, s in zip(V, vs)],
+            "edges": [{"id": j, "s": int(e.origin.label), "t": int(e.target.label),
+                       "stab": len(s)} for j, (e, s) in enumerate(zip(E, es))],
+            "genus": int(X.genus()),
+            "boundary": len(X.get_boundary_data()[1])}
 
-    The maximal order returned by PARI's ``alginit`` depends on PARI's random
-    state, and when the type number of maximal O_F[1/p]-orders is > 1,
-    non-conjugate orders give different groups Gamma and different quotient
-    graphs (with the same genus and the same Euler characteristic). To store
-    the graph of the tabulation run, we recompute with fresh orders until the
-    numbers of vertices and edges agree with those in ``r``.
+
+def graph_of(r):
+    """
+    Compute the quotient graphs of the triple ``r``, one for each conjugacy
+    class of Eichler O_F[1/p]-orders of level N^+ (see the method
+    ``type_representatives`` of ``BruhatTitsQuotientNF``). When there is more
+    than one class, the groups Gamma are not conjugate and the quotient graphs
+    may differ; their genus and Euler characteristic agree.
     """
     pari.allocatemem(10**8, STACK * 2**30, silent=True)
     F = make_field(r["coeffs"])
     P, Nm, Np = [ideal_from_data(F, r[k]) for k in ("P", "Nminus", "Nplus")]
     t = time.time()
-    seen = []
-    for k in range(attempts):
-        X = BruhatTitsQuotientNF(P, Nm, Np, seed=int(k))   # new instance: new alginit
-        X.compute_quotient()
-        V = X.get_vertex_list()
-        E = X.get_edge_list()
-        assert X.genus() == r["genus"]
-        seen.append((len(V), len(E)))
-        if (len(V), len(E)) == (r["num_vertices"], r["num_edges"]):
-            break
-    else:
-        raise RuntimeError("graphs found %s, tabulated %s" % (seen, (r["num_vertices"], r["num_edges"])))
-    vs = X.get_vertex_stabs()
-    es = X.get_edge_stabilizers()
+    X0 = BruhatTitsQuotientNF(P, Nm, Np)
+    types = []
+    for Q in X0.type_representatives():
+        X = X0 if Q is None else BruhatTitsQuotientNF(P, Nm, Np, neighbour=Q)
+        g = one_graph(X)
+        assert g["genus"] == r["genus"]
+        g["neighbour"] = None if Q is None else {"norm": int(Q.norm()),
+                                                 "gens": [str(a) for a in Q.gens()]}
+        types.append(g)
+    found = [(len(g["vertices"]), len(g["edges"])) for g in types]
+    assert (r["num_vertices"], r["num_edges"]) in found, (found, r["num_vertices"], r["num_edges"])
     r = dict(r)
-    r["vertices"] = [{"id": int(v.label), "stab": len(s), "val": int(v.valuation)}
-                     for v, s in zip(V, vs)]
-    r["edges"] = [{"id": j, "s": int(e.origin.label), "t": int(e.target.label),
-                   "stab": len(s)} for j, (e, s) in enumerate(zip(E, es))]
-    chi = X.euler_characteristic()
-    assert chi == X.expected_euler_characteristic()
-    r["boundary"] = len(X.get_boundary_data()[1])
-    r["other_graphs"] = sorted(set(seen) - {(len(V), len(E))})
+    r.pop("other_graphs", None)
+    r["type_number"] = len(types)
+    r["types"] = types
+    # the graph of the order computed by PARI (with a fixed seed)
+    r["vertices"], r["edges"], r["boundary"] = (types[0]["vertices"], types[0]["edges"],
+                                                types[0]["boundary"])
     r["graph_time"] = float("%.2f" % (time.time() - t))
     return r
 
