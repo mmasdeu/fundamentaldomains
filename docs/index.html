@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shimura curve reduction graphs</title>
+<meta name="claude:search" content="A searchable database of the reduction graphs of all Shimura curves of genus at most 3 over totally real fields at the primes where they have p-adic uniformization. Filter the 945 triples by degree, genus and prime, and see each quotient of the Bruhat–Tits tree drawn as a graph with its stabilizers. Black-and-white tabular layout with red accents, like a timetable.">
+<meta name="description" content="Reduction graphs of the Shimura curves of genus at most 3 over totally real fields, computed as quotients of Bruhat–Tits trees.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#000,#f2f2f2);--grey:light-dark(#6b6b6b,#9a9a9a);--rule:light-dark(#d9d9d9,#2c2c2c);--soft:light-dark(#f3f3f3,#181818);--red:light-dark(#e4002b,#ff4d63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--red);text-underline-offset:3px}
+a:hover{color:var(--red)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-top:12px solid var(--ink);padding-bottom:20px}
+h1,h2{font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px);max-width:20ch}
+h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:18px}
+h3{font-size:18px;margin:0 0 6px;font-stretch:112%;font-weight:800}
+.lede{font-size:17px;max-width:68ch;margin:14px 0 0}
+.links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;font-weight:600}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:0;border-top:3px solid var(--ink);margin-top:26px}
+.fig{padding:12px 16px 4px 0;border-right:1px solid var(--rule)}
+.fig:last-child{border-right:0}
+.fig b{display:block;font-size:clamp(40px,6vw,68px);font-weight:800;font-stretch:112%;line-height:1;font-variant-numeric:tabular-nums}
+.fig b.r{color:var(--red)}
+.fig span{color:var(--grey);font-size:14px;display:block;margin-top:6px;max-width:24ch}
+#tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,3vw,40px);padding-top:8px}
+@media(max-width:900px){#tool{grid-template-columns:minmax(0,1fr)}#view{order:-1}}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+.filters label{display:flex;flex-direction:column;font-size:13px;color:var(--grey);gap:2px}
+select,input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:0;min-height:44px;padding:6px 8px}
+input[type=search]{width:12em}
+.chk{flex-direction:row!important;align-items:center;gap:8px!important;min-height:44px;color:var(--ink)!important;font-size:15px!important}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+.count{font-size:14px;color:var(--grey);margin:0 0 6px}
+.scroll{overflow-x:auto}
+@media(min-width:901px){#listbox{max-height:min(68vh,620px);overflow:auto;border-bottom:1px solid var(--rule)}#listbox th{position:sticky;top:0;background:var(--bg);z-index:1}}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-size:13px;color:var(--grey);font-weight:600;text-align:left;border-bottom:3px solid var(--ink);padding:6px 8px 6px 0;white-space:nowrap}
+th button{all:unset;cursor:pointer;min-height:32px}
+th button:focus-visible{outline:3px solid var(--red)}
+td{border-bottom:1px solid var(--rule);padding:7px 8px 7px 0;vertical-align:top}
+#list tbody tr{cursor:pointer}
+#list tbody tr:hover{background:var(--soft)}
+#list tbody tr.on{background:var(--soft);box-shadow:inset 4px 0 0 var(--red)}
+#list td:first-child{padding-left:8px}
+.num{text-align:right}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--bg);background:var(--red);padding:1px 6px;margin-left:6px;vertical-align:1px}
+.more{font:inherit;font-weight:700;margin-top:12px;min-height:44px;padding:0 18px;background:var(--ink);color:var(--bg);border:0;cursor:pointer}
+#view{position:sticky;top:12px;align-self:start}
+@media(max-width:900px){#view{position:static}}
+#graphbox{border-top:3px solid var(--ink);border-bottom:1px solid var(--rule);background:var(--bg)}
+#graph{display:block;width:100%;height:clamp(300px,52vh,520px)}
+.cap{font-size:13px;color:var(--grey);margin:6px 0 14px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:0}
+dt{color:var(--grey);font-size:14px;padding-top:2px}
+dd{margin:0}
+.gnum{font-size:clamp(44px,6vw,72px);font-weight:800;font-stretch:112%;line-height:.9;float:right;margin:0 0 6px 16px;text-align:right}
+.gnum small{display:block;font-size:13px;font-weight:600;color:var(--grey);font-stretch:100%;line-height:1.3}
+.same a{margin-right:10px;white-space:nowrap}
+#summary td,#summary th{text-align:right;padding-right:14px}
+#summary td:first-child,#summary th:first-child{text-align:left}
+#summary tfoot td{border-top:3px solid var(--ink);font-weight:700;border-bottom:0}
+.sub{color:var(--grey);font-size:13px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:28px 48px}
+pre{background:var(--soft);padding:12px 14px;font-size:14px;line-height:1.45;overflow-x:auto;margin:8px 0 0}
+code{font-size:.92em;overflow-wrap:anywhere}
+.copy{font:inherit;font-size:14px;font-weight:700;min-height:36px;padding:0 12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;margin-top:8px}
+footer{border-top:3px solid var(--ink);color:var(--grey);font-size:14px}
+#status{color:var(--grey)}
+@media(max-width:600px){table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+<h1>Reduction graphs of Shimura curves of genus at most 3</h1>
+<p class="lede">Every Shimura curve <i>X</i> of genus ≤ 3 over a totally real field <i>F</i>, at every prime 𝔭 where it has 𝔭-adic uniformization, together with the dual graph of its special fibre at 𝔭. That graph is the quotient Γ\𝒯<sub>𝔭</sub> of the Bruhat–Tits tree by an arithmetic group. It was computed with the algorithm of M. Masdeu and E. Torrents, <i>Fundamental domains for quaternionic S-arithmetic groups over totally real fields</i>.</p>
+<div class="links"><a href="https://github.com/mmasdeu/fundamentaldomains">Code and data on GitHub</a><a href="#data">Download and reproduce</a><a href="#summary-sec">Counts by degree and genus</a></div>
+<div class="figs" id="figs">
+<div class="fig"><b id="f-tri">945</b><span>triples (𝔭, 𝔑⁻, 𝔑⁺) with a quotient graph of genus ≤ 3</span></div>
+<div class="fig"><b id="f-cur">801</b><span>distinct Shimura curves, over fields of degree 2 to 6</span></div>
+<div class="fig"><b>16366</b><span>candidates from the Selberg–Zograf bound, all computed</span></div>
+<div class="fig"><b class="r">3</b><span>curves of genus 2 that are missing from Voight's 2009 list</span></div>
+</div>
+</div>
+</header>
+
+<main>
+<section class="band" style="padding-top:8px">
+<div class="wrap" id="tool">
+<div id="browse">
+<div class="filters">
+<label for="q">Field label<input type="search" id="q" placeholder="e.g. 2.2.97.1" autocomplete="off"></label>
+<label for="fn">Degree<select id="fn"><option value="">All</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+<label for="fg">Genus<select id="fg"><option value="">All</option><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+<label class="chk" for="fp"><input type="checkbox" id="fp">𝔭 ramified or of degree &gt; 1</label>
+<label class="chk" for="fv"><input type="checkbox" id="fv">Not in Voight's list</label>
+</div>
+<p class="count" id="count" aria-live="polite"><span id="status">Loading data…</span></p>
+<div class="scroll" id="listbox">
+<table id="list">
+<thead><tr>
+<th><button data-k="d">Field</button></th>
+<th class="num"><button data-k="p">N𝔭 (e,f)</button></th>
+<th class="num"><button data-k="m">N𝔑⁻</button></th>
+<th class="num"><button data-k="l">N𝔑⁺</button></th>
+<th class="num"><button data-k="g">g</button></th>
+<th class="num"><button data-k="v">V / E</button></th>
+</tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<button class="more" id="more" hidden>Show 100 more</button>
+</div>
+
+<div id="view">
+<div id="graphbox"><svg id="graph" role="img" aria-label="Quotient graph of the selected triple"></svg></div>
+<p class="cap">Black and white vertices are the two parities of the tree, which Γ preserves. A number in a vertex, or in red on an edge, is the order of its stabilizer in Γ/{±1}; unlabelled ones have stabilizer {±1}. Drag a vertex to move it.</p>
+<div id="detail"></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="summary-sec" style="background:var(--soft)">
+<div class="wrap">
+<h2>Counts by degree and genus</h2>
+<p class="lede" style="margin:0 0 18px">For each genus: the number of curves <i>X</i><sub>𝔇,𝔑</sub> up to automorphisms of <i>F</i>, and the number of triples, written as <i>a</i> + <i>b</i>, where <i>a</i> counts the triples with 𝔭 unramified of degree one. This is Table 2 of the article, recomputed from the data on this page. No curve of genus ≤ 3 has 𝔭-adic uniformization over a field of degree 7 or more.</p>
+<div class="scroll"><table id="summary"></table></div>
+</div>
+</section>
+
+<section class="band" id="data">
+<div class="wrap">
+<h2>Download and reproduce</h2>
+<div class="cols">
+<div>
+<h3>Data files</h3>
+<p style="margin:0">All files are in the <a href="https://github.com/mmasdeu/fundamentaldomains/tree/main/data">data directory</a> of the repository, one JSON record per line.</p>
+<dl style="margin-top:10px">
+<dt><a href="https://github.com/mmasdeu/fundamentaldomains/blob/main/data/graphs_genus_le_3.jsonl">graphs_genus_le_3.jsonl</a></dt><dd>The 945 triples of genus ≤ 3 with their quotient graphs: vertices with stabilizer orders, edges with endpoints and stabilizer orders.</dd>
+<dt><a href="https://github.com/mmasdeu/fundamentaldomains/blob/main/data/genus_le_3.jsonl">genus_le_3.jsonl</a></dt><dd>The same triples without the graphs: genus, number of vertices and edges, Euler characteristic, running time.</dd>
+<dt><a href="https://github.com/mmasdeu/fundamentaldomains/blob/main/data/all_candidates.jsonl.gz">all_candidates.jsonl.gz</a></dt><dd>All 16366 candidates allowed by the Selberg–Zograf bound and the outcome of each computation.</dd>
+<dt><a href="data.json">data.json</a></dt><dd>The compact file this page reads; its fields are described in <code>docs/build_data.py</code>.</dd>
+</dl>
+<p class="sub" style="margin-top:12px">Ideals are given by their norm and generators in terms of <i>a</i>, a root of the defining polynomial of <i>F</i> used by the <a href="https://www.lmfdb.org/NumberField/">LMFDB</a>, whose labels we use for the fields. Stabilizer orders on this page are taken modulo ±1. In the files they include −1.</p>
+</div>
+<div>
+<h3>Recompute a quotient</h3>
+<p style="margin:0">The implementation needs only SageMath (tested with versions 10.6 and 10.9). From the repository:</p>
+<pre id="code1">sage: from btquotients_nf import BruhatTitsQuotientNF
+sage: F.&lt;r&gt; = QuadraticField(97)
+sage: X = BruhatTitsQuotientNF(F.ideal(10 - r), 1, 1)
+sage: X.genus(), X.get_num_verts(), len(X.get_edge_list())
+(5, 8, 12)
+sage: X.euler_characteristic() == X.expected_euler_characteristic()
+True</pre>
+<button class="copy" data-c="code1">Copy</button>
+<p style="margin:14px 0 0">The whole table is rebuilt with <code>tabulate.sage</code> (about 95 core-hours), and the graphs on this page with <code>export_graphs.sage</code>. See the repository's README.</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="band">
+<div class="wrap">
+<p style="margin:0">M. Masdeu and E. Torrents, Universitat Autònoma de Barcelona. Fields from the <a href="https://www.lmfdb.org">LMFDB</a>. Comparison with J. Voight, <i>Shimura curves of genus at most two</i>, Math. Comp. 78 (2009).</p>
+</div>
+</footer>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sup = s => esc(s).replace(/\^(\d+)/g, '<sup>$1</sup>').replace(/ - /g, ' − ').replace(/^-/, '−');
+const SUPS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+let D = [], shown = [], limit = 100, sel = -1, sortK = 'd', sortDir = 1;
+
+function poly(c) {
+  const t = [];
+  for (let i = c.length - 1; i >= 0; i--) {
+    const a = c[i]; if (!a) continue;
+    const m = Math.abs(a), mon = i === 0 ? '' : i === 1 ? 'x' : 'x<sup>' + i + '</sup>';
+    const coef = (m === 1 && i > 0) ? '' : String(m);
+    t.push((a < 0 ? (t.length ? ' − ' : '−') : (t.length ? ' + ' : '')) + coef + mon);
+  }
+  return t.join('');
+}
+const ideal = (I) => I[0] === 1 ? '(1)' : '(' + sup(I[1]) + ')';
+const ef = r => r.P[2] === 1 && r.P[3] === 1;
+
+function rowsFor() {
+  const q = $('#q').value.trim(), n = $('#fn').value, g = $('#fg').value;
+  const fp = $('#fp').checked, fv = $('#fv').checked;
+  const out = D.filter(r => (!q || r.f.includes(q)) && (!n || r.n == n) && (!g || r.g == g) && (!fp || !ef(r)) && (!fv || r.nv));
+  const key = {d: r => [r.n, r.d, r.f], p: r => [r.P[0]], m: r => [r.Nm[0]], l: r => [r.Np[0]], g: r => [r.g], v: r => [r.V.length, r.E.length]}[sortK];
+  out.sort((a, b) => {
+    const x = key(a), y = key(b);
+    for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return (x[i] < y[i] ? -1 : 1) * sortDir;
+    return a.i - b.i;
+  });
+  return out;
+}
+
+function renderList() {
+  shown = rowsFor();
+  const body = $('#list tbody');
+  body.innerHTML = shown.slice(0, limit).map(r =>
+    `<tr data-i="${r.i}" class="${r.i === sel ? 'on' : ''}" tabindex="0"><td>${esc(r.f)}${r.nv ? '<span class="tag">new</span>' : ''}</td><td class="num">${r.P[0]} (${r.P[2]},${r.P[3]})</td><td class="num">${r.Nm[0]}</td><td class="num">${r.Np[0]}</td><td class="num"><b>${r.g}</b></td><td class="num">${r.V.length} / ${r.E.length}</td></tr>`).join('');
+  $('#count').textContent = shown.length === D.length ? `All ${D.length} triples` : `${shown.length} of ${D.length} triples`;
+  $('#more').hidden = shown.length <= limit;
+}
+
+function select(i, push) {
+  if (!(i >= 0 && i < D.length)) return;
+  sel = i;
+  for (const tr of document.querySelectorAll('#list tbody tr')) tr.classList.toggle('on', +tr.dataset.i === i);
+  const r = D[i];
+  const same = D.filter(x => x.cv === r.cv && x.i !== r.i);
+  const curveD = r.Nm[0] === 1 ? 'N𝔇 = ' + r.P[0] : 'N𝔇 = ' + r.P[0] * r.Nm[0];
+  $('#detail').innerHTML = `
+    <div class="gnum">${r.g}<small>genus</small></div>
+    <h3>${esc(r.f)}${r.nv ? '<span class="tag">not in Voight\'s list</span>' : ''}</h3>
+    <dl>
+      <dt>Field</dt><dd><a href="https://www.lmfdb.org/NumberField/${encodeURIComponent(r.f)}">${esc(r.f)}</a>: ${poly(r.c)}, discriminant ${r.d}, class number ${r.h}</dd>
+      <dt>Prime 𝔭</dt><dd>${ideal(r.P)}, norm ${r.P[0]}, e = ${r.P[2]}, f = ${r.P[3]}</dd>
+      <dt>𝔑⁻</dt><dd>${ideal(r.Nm)}${r.Nm[0] > 1 ? ', norm ' + r.Nm[0] : ''}</dd>
+      <dt>𝔑⁺</dt><dd>${ideal(r.Np)}${r.Np[0] > 1 ? ', norm ' + r.Np[0] : ''}</dd>
+      <dt>Quotient</dt><dd>${r.V.length} vertices, ${r.E.length} edges, χ(Γ) = ${esc(r.chi).replace('-', '−')}</dd>
+      <dt>Curve</dt><dd><i>X</i><sub>𝔭𝔑⁻, 𝔑⁺</sub>, ${curveD}, N𝔑 = ${r.Np[0]}</dd>
+      <dt>Same curve</dt><dd class="same">${same.length ? same.map(x => `<a href="#t${x.i}">at 𝔭 of norm ${x.P[0]}</a>`).join('') : '𝔇 is prime, so this is its only 𝔭-adic uniformization'}</dd>
+      <dt>Time</dt><dd>${r.t} s for the fundamental domain</dd>
+    </dl>${r.ty > 1 ? '<p class="cap" style="margin-top:12px">Here the maximal orders of <i>B</i> over 𝒪<sub><i>F</i></sub>[1/𝔭] fall into two conjugacy classes, so Γ depends on the choice of <i>R</i>. The graph shown is one of the two possible quotients. Both have the same genus.</p>' : ''}`;
+  layout(r); draw();
+  if (push && location.hash !== '#t' + i) history.replaceState(null, '', '#t' + i);
+}
+
+// ---------- graph layout (deterministic force-directed, multigraph aware)
+let G = null, drag = null;
+function layout(r) {
+  const n = r.V.length, P = [];
+  let s = 7;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < n; k++) { const a = 2 * Math.PI * k / n; P.push({x: Math.cos(a) + 0.1 * rnd(), y: Math.sin(a) + 0.1 * rnd()}); }
+  const pairs = new Map();
+  for (const [a, b] of r.E) { const key = Math.min(a, b) + '-' + Math.max(a, b); pairs.set(key, (pairs.get(key) || 0) + 1); }
+  const links = [...pairs.keys()].map(k => k.split('-').map(Number));
+  const k0 = Math.sqrt(4 / Math.max(n, 1));
+  let temp = 0.3;
+  for (let it = 0; it < 500; it++) {
+    const F = P.map(() => ({x: 0, y: 0}));
+    for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {
+      let dx = P[a].x - P[b].x, dy = P[a].y - P[b].y, d = Math.hypot(dx, dy) || 1e-3;
+      const f = k0 * k0 / d; dx /= d; dy /= d;
+      F[a].x += dx * f; F[a].y += dy * f; F[b].x -= dx * f; F[b].y -= dy * f;
+    }
+    for (const [a, b] of links) {
+      let dx = P[a].x - P[b].x, dy = P[a].y - P[b].y, d = Math.hypot(dx, dy) || 1e-3;
+      const f = d * d / k0; dx /= d; dy /= d;
+      F[a].x -= dx * f; F[a].y -= dy * f; F[b].x += dx * f; F[b].y += dy * f;
+    }
+    for (let a = 0; a < n; a++) {
+      const m = Math.hypot(F[a].x, F[a].y) || 1;
+      P[a].x += F[a].x / m * Math.min(m, temp); P[a].y += F[a].y / m * Math.min(m, temp);
+    }
+    temp = Math.max(0.002, temp * 0.985);
+  }
+  const xs = P.map(p => p.x), ys = P.map(p => p.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  G = {r, P: P.map(p => ({u: x1 > x0 ? (p.x - x0) / (x1 - x0) : 0.5, v: y1 > y0 ? (p.y - y0) / (y1 - y0) : 0.5}))};
+}
+
+function draw() {
+  const svg = $('#graph');
+  if (!G) return;
+  const W = svg.clientWidth || 600, H = svg.clientHeight || 400, pad = 34;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const r = G.r, pos = G.P.map(p => ({x: pad + p.u * (W - 2 * pad), y: pad + p.v * (H - 2 * pad)}));
+  const groups = new Map();
+  r.E.forEach((e, j) => { const key = Math.min(e[0], e[1]) + '-' + Math.max(e[0], e[1]); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(j); });
+  let edges = '', elabels = '';
+  for (const [key, js] of groups) {
+    js.forEach((j, idx) => {
+      const [a0, b0, st] = r.E[j];
+      const a = Math.min(a0, b0), b = Math.max(a0, b0);
+      const A = pos[a], B = pos[b], mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+      const dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy) || 1;
+      const off = (idx - (js.length - 1) / 2) * Math.min(28, L / 3);
+      const cx = mx - dy / L * off * 2, cy = my + dx / L * off * 2;
+      edges += `<path d="M${A.x.toFixed(1)},${A.y.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${B.x.toFixed(1)},${B.y.toFixed(1)}" />`;
+      if (st > 2) {
+        const lx = (mx + cx) / 2, ly = (my + cy) / 2;
+        elabels += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" class="el">${st / 2}</text>`;
+      }
+    });
+  }
+  const verts = r.V.map(([st, val], k) => {
+    const m = st / 2, rad = m > 1 ? 13 : 8, p = pos[k];
+    const fill = val % 2 ? 'var(--bg)' : 'var(--ink)', tc = val % 2 ? 'var(--ink)' : 'var(--bg)';
+    return `<g class="v" data-k="${k}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${rad}" fill="${fill}" stroke="var(--ink)" stroke-width="2.5"/>` +
+      (m > 1 ? `<text x="${p.x.toFixed(1)}" y="${(p.y + 4.5).toFixed(1)}" fill="${tc}" class="vl">${m}</text>` : '') + '</g>';
+  }).join('');
+  svg.innerHTML = `<style>#graph path{fill:none;stroke:var(--ink);stroke-width:1.6;opacity:.75}#graph .el{fill:var(--red);font:700 13px Archivo,sans-serif;text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:4px}#graph .vl{font:700 12px Archivo,sans-serif;text-anchor:middle}#graph .v{cursor:grab}</style>${edges}${elabels}${verts}`;
+}
+const ro = new ResizeObserver(draw); ro.observe($('#graph'));
+
+$('#graph').addEventListener('pointerdown', ev => {
+  const g = ev.target.closest('.v'); if (!g || !G) return;
+  drag = +g.dataset.k; $('#graph').setPointerCapture(ev.pointerId);
+});
+$('#graph').addEventListener('pointermove', ev => {
+  if (drag === null) return;
+  const svg = $('#graph'), b = svg.getBoundingClientRect(), pad = 34;
+  G.P[drag] = {u: Math.min(1, Math.max(0, (ev.clientX - b.left - pad) / (b.width - 2 * pad))), v: Math.min(1, Math.max(0, (ev.clientY - b.top - pad) / (b.height - 2 * pad)))};
+  draw();
+});
+$('#graph').addEventListener('pointerup', () => { drag = null; });
+
+// ---------- summary table (Table 2 of the article)
+function summary() {
+  const deg = [...new Set(D.map(r => r.n))].sort((a, b) => a - b);
+  const cell = (rs) => { const cv = new Set(rs.map(r => r.cv)).size, a = rs.filter(ef).length; return `<td>${cv}</td><td>${a} + ${rs.length - a}</td>`; };
+  let h = '<thead><tr><th>Degree</th>' + [0, 1, 2, 3].map(g => `<th colspan="2" style="text-align:center">g = ${g}</th>`).join('') + '</tr><tr><th></th>' + [0, 1, 2, 3].map(() => '<th>curves</th><th>triples</th>').join('') + '</tr></thead><tbody>';
+  for (const n of deg) h += `<tr><td>${n}</td>` + [0, 1, 2, 3].map(g => cell(D.filter(r => r.n === n && r.g === g))).join('') + '</tr>';
+  h += '</tbody><tfoot><tr><td>Total</td>' + [0, 1, 2, 3].map(g => cell(D.filter(r => r.g === g))).join('') + '</tr></tfoot>';
+  $('#summary').innerHTML = h;
+}
+
+// ---------- events
+for (const id of ['#q', '#fn', '#fg', '#fp', '#fv']) $(id).addEventListener('input', () => { limit = 100; renderList(); });
+$('#more').addEventListener('click', () => { limit += 100; renderList(); });
+$('#list thead').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (sortK === b.dataset.k) sortDir = -sortDir; else { sortK = b.dataset.k; sortDir = 1; }
+  renderList();
+});
+$('#list tbody').addEventListener('click', ev => { const tr = ev.target.closest('tr'); if (tr) select(+tr.dataset.i, true); });
+$('#list tbody').addEventListener('keydown', ev => { if (ev.key === 'Enter') { const tr = ev.target.closest('tr'); if (tr) select(+tr.dataset.i, true); } });
+window.addEventListener('hashchange', () => { const m = location.hash.match(/^#t(\d+)$/); if (m) select(+m[1], false); });
+for (const b of document.querySelectorAll('.copy')) b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#' + b.dataset.c).textContent); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Select the text to copy'; }
+  setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+});
+
+// ---------- load data with progress
+(async () => {
+  try {
+    const res = await fetch('data.json');
+    if (!res.ok) throw new Error(res.status);
+    const reader = res.body.getReader(); const chunks = []; let got = 0;
+    for (;;) { const {done, value} = await reader.read(); if (done) break; chunks.push(value); got += value.length; $('#status').textContent = `Loading data… ${(got / 1024).toFixed(0)} KB`; }
+    const text = new TextDecoder().decode(await new Blob(chunks).arrayBuffer());
+    D = JSON.parse(text).map((r, i) => (r.i = i, r));
+    $('#f-tri').textContent = D.length;
+    $('#f-cur').textContent = new Set(D.map(r => r.cv)).size;
+    renderList(); summary();
+    const m = location.hash.match(/^#t(\d+)$/);
+    const start = m ? +m[1] : D.findIndex(r => r.nv && r.f === '4.4.30972.1');
+    select(start >= 0 ? start : 0, false);
+  } catch (e) {
+    $('#count').textContent = 'The data could not be loaded (' + e.message + '). Open this page through a web server, not as a local file.';
+  }
+})();
+}
+</script>
+</body>
+</html>

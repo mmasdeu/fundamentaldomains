@@ -1,0 +1,76 @@
+# Fundamental domains for quaternionic S-arithmetic groups over totally real fields
+
+Code and data for the article by Marc Masdeu and Eloi Torrents, *Fundamental
+domains for quaternionic S-arithmetic groups over totally real fields*.
+
+**Browse the data:** <https://mmasdeu.github.io/fundamentaldomains/>. It covers the
+reduction graphs of all Shimura curves of genus ≤ 3 over totally real fields,
+at every prime where they have 𝔭-adic uniformization.
+
+## btquotients_nf
+
+SageMath implementation of the algorithms in the article: fundamental domains for
+the action of `Γ = R[1/𝔭]^×_1` on the Bruhat–Tits tree of `GL_2(F_𝔭)`, where `F`
+is totally real, `𝔭` is any prime of `F`, and `R` is an Eichler order of level
+`𝔑⁺` in the totally definite quaternion algebra of discriminant `𝔑⁻`.
+
+It extends `sage.modular.btquotients.btquotient`. `BruhatTitsQuotientNF`
+subclasses `BruhatTitsQuotient` and keeps its interface (`genus`,
+`get_graph`, `get_fundom_graph`, `plot`, `get_vertex_list`, stabilizers, ...).
+It needs only Sage and PARI, not Magma.
+
+```python
+sage: from btquotients_nf import BruhatTitsQuotientNF
+sage: F.<r> = QuadraticField(5)
+sage: X = BruhatTitsQuotientNF(F.ideal(3/2*r - 1/2), 21)   # p, N^-, (N^+)
+sage: X.genus(), X.get_num_verts(), len(X.get_edge_list())
+(65, 16, 80)
+sage: X.euler_characteristic() == X.expected_euler_characteristic()
+True
+sage: g, w = X.reduce_vertex(some_vertex)       # g*some_vertex == w.rep
+```
+
+Tests:
+
+- `sage -t --long btquotients_nf.py` runs the doctests. If your `sage` has no `-t`,
+  use `python3 -m sage.doctest --long btquotients_nf.py` with Sage's Python.
+- `sage validate.sage` runs the consistency checks: agreement with Sage and
+  Ogg's genus formula over `Q`, the mass formula for the Euler characteristic
+  over several fields and prime types, and the examples of the article.
+
+Tabulation of the 𝔭-adically uniformized Shimura curves of genus ≤ 3
+(Section 5 of the article):
+
+- `candidates.py`: the Selberg–Zograf bound and the list of candidate triples
+  `(𝔭, 𝔑⁻, 𝔑⁺)` over a given field.
+- `sage tabulate.sage FIELDS.json OUTDIR [G] [NCPUS]`: lists the candidates over
+  every field of `FIELDS.json` (LMFDB format), up to automorphisms of `F`, and
+  runs `compute_quotient(max_genus=G)` on each of them.
+- `sage rerun_bad.sage OUTDIR [G] [NCPUS] [TIMEOUT] [STACK_GB]` recomputes the
+  candidates that ended in an error (PARI stack overflow) or a timeout, with a
+  larger PARI stack; `sage rerun_bad.sage OUTDIR --merge` merges the new rows.
+- `sage summarize.sage OUTDIR 3` prints Table 1 and writes `genus_le_3.jsonl`;
+  `sage compare_voight.sage shimbound-tables.txt genus_le_3.jsonl FIELDS.json`
+  compares it with Voight's list of Shimura curves of genus ≤ 2.
+- `check_signatures.m` (Magma) checks the curves where we differ from Voight.
+- `sage export_graphs.sage [IN] [OUT] [NCPUS] [STACK_GB]` recomputes the quotient
+  graphs of the triples of genus ≤ 3, with the orders of the stabilizers of
+  their vertices and edges, and writes `data/graphs_genus_le_3.jsonl`. It takes
+  about 5 core-hours.
+- `python3 docs/build_data.py` writes `docs/data.json`, the data of the website
+  (`docs/index.html`, served by GitHub Pages from the `docs` directory).
+- `timing.sage` produces the timing figure.
+
+Data (`data/`): `genus_le_3.jsonl` has one row per triple whose quotient has
+genus ≤ 3 (field, ideals, genus, numbers of vertices and edges, Euler
+characteristic); `graphs_genus_le_3.jsonl` has the same rows together with the
+quotient graphs: `vertices` (stabilizer order `stab`, including −1, and the
+valuation `val` of the determinant of the representative) and `edges`
+(endpoints `s`, `t` and stabilizer order `stab`). `type_numbers.json` gives, for
+each of these triples, the number of conjugacy classes of maximal
+`O_F[1/𝔭]`-orders. When it is 2 (67 triples), `Γ` depends on the choice of
+the maximal order, which PARI's `alginit` makes at random. The two choices give
+different quotient graphs with the same genus, and the stored graph is the one
+found by the tabulation run. `all_candidates.jsonl.gz` has the 16366 candidates with their
+status (`computed` or `genus_exceeds_bound`) and running times. The full run took
+about 95 core-hours.
