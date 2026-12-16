@@ -29,7 +29,10 @@ sage: X.genus(), X.get_num_verts(), X.get_num_edges()
 (65, 16, 80)
 sage: X.euler_characteristic() == X.expected_euler_characteristic()
 True
-sage: g, w = X.reduce_vertex(some_vertex)       # g*some_vertex == w.rep
+sage: v = X.get_tree().vertex(Matrix(F, 2, 2, [11^5, 0, 1234, 1]))
+sage: g, w = X.reduce_vertex(v)                 # g in Gamma maps v to w.rep
+sage: g.reduced_norm(), X._act(g, v) == w.rep
+(1, True)
 ```
 
 Tests:
@@ -60,7 +63,7 @@ Tabulation of the 𝔭-adically uniformized Shimura curves of genus ≤ 3
 - `sage export_graphs.sage [IN] [OUT] [NCPUS] [STACK_GB]` recomputes the quotient
   graphs of the triples of genus ≤ 3, with the orders of the stabilizers of
   their vertices and edges, and writes `data/graphs_genus_le_3.jsonl`. It takes
-  about 5 core-hours.
+  about 6.5 core-hours.
 - `python3 docs/build_data.py` writes `docs/data.json`, the data of the website
   (`docs/index.html`, served by GitHub Pages from the `docs` directory).
 - `timing.sage` produces the timing figure, and `sage figures.sage [OUTDIR]` draws

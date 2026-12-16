@@ -156,7 +156,7 @@ def compute_one(r):
 def run_phase2(name, rows_json):
     fname = os.path.join(res_dir, name + ".jsonl")
     if os.path.exists(fname):
-        return i, None
+        return name, None
     rows = [compute_one(r) for r in json.loads(rows_json)]
     write_jsonl(fname, rows)
     return name, len(rows)
