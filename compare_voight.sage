@@ -1,6 +1,7 @@
 # Compare the curves of genus <= 2 found by tabulate.sage with Voight's list
 # of Shimura curves of genus at most two (shimbound-tables.txt, available at
-# https://jvoight.github.io/shim-tables/).
+# https://jvoight.github.io/shim-tables/ and in https://github.com/jvoight/shim-enum;
+# the version of 2 August 2025 incorporates the errata to the article).
 #
 # Usage:  sage compare_voight.sage shimbound-tables.txt OUTDIR/genus_le_3.jsonl FIELDS.json
 #
@@ -48,8 +49,6 @@ voight = defaultdict(dict)
 missing_fields = Counter()
 for n, dF, ND, NN, g, poly, Dg, Ng in entries:
     n, dF, g = int(n), int(dF), int(g)
-    if n == 1:
-        continue
     if n % 2 == 1 and int(ND) == 1:
         continue
     Fv = NumberField(sum(QQ(c) * x**i for i, c in enumerate(sage_eval(poly))), 'a')

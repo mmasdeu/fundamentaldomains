@@ -62,11 +62,19 @@ AUTHORS:
 """
 
 # ****************************************************************************
-#       Copyright (C) 2025 Marc Masdeu and Eloi Torrents
+#       Copyright (C) 2025-2026 Marc Masdeu and Eloi Torrents
 #
-#  Distributed under the terms of the GNU General Public License (GPL)
-#  as published by the Free Software Foundation; either version 2 of
-#  the License, or (at your option) any later version.
+#  SPDX-License-Identifier: GPL-3.0-or-later
+#
+#  This program is free software: you can redistribute it and/or modify
+#  it under the terms of the GNU General Public License as published by
+#  the Free Software Foundation, either version 3 of the License, or
+#  (at your option) any later version. See the file LICENSE-GPL-3.0.
+#
+#  This program is distributed in the hope that it will be useful,
+#  but WITHOUT ANY WARRANTY; without even the implied warranty of
+#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+#  GNU General Public License for more details.
 #
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************

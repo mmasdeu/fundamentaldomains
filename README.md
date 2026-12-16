@@ -1,10 +1,11 @@
-# Fundamental domains for quaternionic S-arithmetic groups over totally real fields
+# Fundamental domains for quaternionic 𝔭-arithmetic groups over totally real fields
 
 Code and data for the article by Marc Masdeu and Eloi Torrents, *Fundamental
-domains for quaternionic S-arithmetic groups over totally real fields*.
+domains for quaternionic 𝔭-arithmetic groups over totally real fields*.
 
 **Browse the data:** <https://mmasdeu.github.io/fundamentaldomains/>. It covers the
-reduction graphs of all Shimura curves of genus ≤ 3 over totally real fields,
+reduction graphs of all Shimura curves of genus ≤ 3 over totally real fields
+(ℚ included),
 at every prime where they have 𝔭-adic uniformization.
 
 ## btquotients_nf
@@ -74,7 +75,7 @@ valuation `val` of the determinant of the representative) and `edges`
 The group `Γ` depends on the choice of the Eichler order `R`. Its conjugacy
 classes over `O_F[1/𝔭]` are indexed by the narrow class group of `F` modulo
 squares and the classes of the primes dividing `𝔭𝔑⁻` (and those dividing `𝔑⁺`
-to an odd power). For 67 of the 945 triples there are two classes, and the two
+to an odd power). For 67 of the 1015 triples there are two classes, and the two
 groups give different quotient graphs, with the same genus and Euler
 characteristic. For these triples `types` contains the graph of each class, and
 `neighbour` is the prime used to obtain it (see `type_representatives`).
@@ -83,7 +84,7 @@ order is computed by PARI with a fixed random seed, so the computations are
 reproducible. In the tabulation run, the order depended on PARI's random state.
 For these 67 triples `tabulated_size` records the size of the graph found
 then; it is always one of the graphs in `types`.
-`all_candidates.jsonl.gz` has the 16366 candidates with their
+`all_candidates.jsonl.gz` has the 17828 candidates with their
 status (`computed` or `genus_exceeds_bound`) and running times. The full run took
 about 95 core-hours.
 
@@ -96,5 +97,6 @@ the [Creative Commons Attribution 4.0 International License](https://creativecom
 (CC BY 4.0); see `LICENSE`. If you use them, please cite the article.
 
 The module `btquotients_nf.py` builds on, and subclasses, the module
-`sage.modular.btquotients` of SageMath (GPL-2.0-or-later). It keeps the GPL
-notice in its header.
+`sage.modular.btquotients` of SageMath (GPL-2.0-or-later). It is released under
+the GNU General Public License, version 3 or later (GPL-3.0-or-later); see
+`LICENSE-GPL-3.0`.

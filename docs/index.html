@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shimura curve reduction graphs</title>
-<meta name="claude:search" content="A searchable database of the reduction graphs of all Shimura curves of genus at most 3 over totally real fields at the primes where they have p-adic uniformization. Filter the 945 triples by degree, genus and prime, and see each quotient of the Bruhat–Tits tree drawn as a graph with its stabilizers. Black-and-white tabular layout with red accents, like a timetable.">
+<meta name="claude:search" content="A searchable database of the reduction graphs of all Shimura curves of genus at most 3 over totally real fields at the primes where they have p-adic uniformization. Filter the 1015 triples by degree, genus and prime, and see each quotient of the Bruhat–Tits tree drawn as a graph with its stabilizers. Black-and-white tabular layout with red accents, like a timetable.">
 <meta name="description" content="Reduction graphs of the Shimura curves of genus at most 3 over totally real fields, computed as quotients of Bruhat–Tits trees.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -88,13 +88,13 @@ footer{border-top:3px solid var(--ink);color:var(--grey);font-size:14px}
 <header class="band">
 <div class="wrap">
 <h1>Reduction graphs of Shimura curves of genus at most 3</h1>
-<p class="lede">Every Shimura curve <i>X</i> of genus ≤ 3 over a totally real field <i>F</i>, at every prime 𝔭 where it has 𝔭-adic uniformization, together with the dual graph of its special fibre at 𝔭. That graph is the quotient Γ\𝒯<sub>𝔭</sub> of the Bruhat–Tits tree by an arithmetic group. It was computed with the algorithm of M. Masdeu and E. Torrents, <i>Fundamental domains for quaternionic S-arithmetic groups over totally real fields</i>.</p>
+<p class="lede">Every Shimura curve <i>X</i> of genus ≤ 3 over a totally real field <i>F</i>, at every prime 𝔭 where it has 𝔭-adic uniformization, together with the dual graph of its special fibre at 𝔭. That graph is the quotient Γ\𝒯<sub>𝔭</sub> of the Bruhat–Tits tree by an arithmetic group. It was computed with the algorithm of M. Masdeu and E. Torrents, <i>Fundamental domains for quaternionic 𝔭-arithmetic groups over totally real fields</i>.</p>
 <div class="links"><a href="https://github.com/mmasdeu/fundamentaldomains">Code and data on GitHub</a><a href="#data">Download and reproduce</a><a href="#summary-sec">Counts by degree and genus</a></div>
 <div class="figs" id="figs">
-<div class="fig"><b id="f-tri">945</b><span>triples (𝔭, 𝔑⁻, 𝔑⁺) with a quotient graph of genus ≤ 3</span></div>
-<div class="fig"><b id="f-cur">801</b><span>distinct Shimura curves, over fields of degree 2 to 6</span></div>
-<div class="fig"><b>16366</b><span>candidates from the Selberg–Zograf bound, all computed</span></div>
-<div class="fig"><b class="r">3</b><span>curves of genus 2 that are missing from Voight's 2009 list</span></div>
+<div class="fig"><b id="f-tri">1015</b><span>triples (𝔭, 𝔑⁻, 𝔑⁺) with a quotient graph of genus ≤ 3</span></div>
+<div class="fig"><b id="f-cur">836</b><span>distinct Shimura curves, over ℚ and fields of degree 2 to 6</span></div>
+<div class="fig"><b>17828</b><span>candidates from the Selberg–Zograf bound, all computed</span></div>
+<div class="fig"><b class="r">3</b><span>curves of genus 2 that are missing from Voight's list, even after his 2025 errata</span></div>
 </div>
 </div>
 </header>
@@ -106,7 +106,7 @@ footer{border-top:3px solid var(--ink);color:var(--grey);font-size:14px}
 <div class="filters">
 <label for="q">Field label<input type="search" id="q" placeholder="e.g. 2.2.97.1" autocomplete="off"></label>
 <label for="fpr">Rational prime <i>p</i> below 𝔭<input type="search" id="fpr" inputmode="numeric" placeholder="e.g. 5" autocomplete="off" style="width:7em"></label>
-<label for="fn">Degree<select id="fn"><option value="">All</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+<label for="fn">Degree<select id="fn"><option value="">All</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
 <label for="fg">Genus<select id="fg"><option value="">All</option><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
 <label class="chk" for="fp"><input type="checkbox" id="fp">𝔭 ramified or of degree &gt; 1</label>
 <label class="chk" for="fv"><input type="checkbox" id="fv">Not in Voight's list</label>
@@ -153,9 +153,9 @@ footer{border-top:3px solid var(--ink);color:var(--grey);font-size:14px}
 <h3>Data files</h3>
 <p style="margin:0">All files are in the <a href="https://github.com/mmasdeu/fundamentaldomains/tree/main/data">data directory</a> of the repository, one JSON record per line.</p>
 <dl style="margin-top:10px">
-<dt><a href="https://github.com/mmasdeu/fundamentaldomains/blob/main/data/graphs_genus_le_3.jsonl">graphs_genus_le_3.jsonl</a></dt><dd>The 945 triples of genus ≤ 3 with their quotient graphs: vertices with stabilizer orders, edges with endpoints and stabilizer orders. For the 67 triples with two conjugacy classes of orders, there is one graph for each class.</dd>
+<dt><a href="https://github.com/mmasdeu/fundamentaldomains/blob/main/data/graphs_genus_le_3.jsonl">graphs_genus_le_3.jsonl</a></dt><dd>The 1015 triples of genus ≤ 3 with their quotient graphs: vertices with stabilizer orders, edges with endpoints and stabilizer orders. For the 67 triples with two conjugacy classes of orders, there is one graph for each class.</dd>
 <dt><a href="https://github.com/mmasdeu/fundamentaldomains/blob/main/data/genus_le_3.jsonl">genus_le_3.jsonl</a></dt><dd>The same triples without the graphs: genus, number of vertices and edges, Euler characteristic, running time.</dd>
-<dt><a href="https://github.com/mmasdeu/fundamentaldomains/blob/main/data/all_candidates.jsonl.gz">all_candidates.jsonl.gz</a></dt><dd>All 16366 candidates allowed by the Selberg–Zograf bound and the outcome of each computation.</dd>
+<dt><a href="https://github.com/mmasdeu/fundamentaldomains/blob/main/data/all_candidates.jsonl.gz">all_candidates.jsonl.gz</a></dt><dd>All 17828 candidates allowed by the Selberg–Zograf bound and the outcome of each computation.</dd>
 <dt><a href="data.json">data.json</a></dt><dd>The compact file this page reads; its fields are described in <code>docs/build_data.py</code>.</dd>
 </dl>
 <p class="sub" style="margin-top:12px">Ideals are given by their norm and generators in terms of <i>a</i>, a root of the defining polynomial of <i>F</i> used by the <a href="https://www.lmfdb.org/NumberField/">LMFDB</a>, whose labels we use for the fields. Stabilizer orders on this page are taken modulo ±1. In the files they include −1.</p>
@@ -180,7 +180,7 @@ True</pre>
 
 <footer class="band">
 <div class="wrap">
-<p style="margin:0">M. Masdeu and E. Torrents, Universitat Autònoma de Barcelona. Code and data under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Fields from the <a href="https://www.lmfdb.org">LMFDB</a>. Comparison with J. Voight, <i>Shimura curves of genus at most two</i>, Math. Comp. 78 (2009).</p>
+<p style="margin:0">M. Masdeu and E. Torrents, Universitat Autònoma de Barcelona. Data and scripts under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, the module <code>btquotients_nf.py</code> under <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a>. Fields from the <a href="https://www.lmfdb.org">LMFDB</a>. Comparison with J. Voight, <i>Shimura curves of genus at most two</i>, Math. Comp. 78 (2009), and its <a href="https://jvoight.github.io/articles/shimbound-errata.pdf">errata</a> (2025), using the <a href="https://jvoight.github.io/shim-tables/">online tables</a>.</p>
 </div>
 </footer>
 
@@ -250,7 +250,7 @@ function select(i, push) {
     <div class="gnum">${r.g}<small>genus</small></div>
     <h3>${esc(r.f)}${r.nv ? '<span class="tag">not in Voight\'s list</span>' : ''}</h3>
     <dl>
-      <dt>Field</dt><dd><a href="https://www.lmfdb.org/NumberField/${encodeURIComponent(r.f)}">${esc(r.f)}</a>: ${poly(r.c)}, discriminant ${r.d}, class number ${r.h}</dd>
+      <dt>Field</dt><dd><a href="https://www.lmfdb.org/NumberField/${encodeURIComponent(r.f)}">${esc(r.f)}</a>: ${r.n === 1 ? 'ℚ' : poly(r.c)}, discriminant ${r.d}, class number ${r.h}</dd>
       <dt>Prime 𝔭</dt><dd>${ideal(r.P)}, above <i>p</i> = ${ratp(r)}, norm ${r.P[0]}, e = ${r.P[2]}, f = ${r.P[3]}</dd>
       <dt>𝔑⁻</dt><dd>${ideal(r.Nm)}${r.Nm[0] > 1 ? ', norm ' + r.Nm[0] : ''}</dd>
       <dt>𝔑⁺</dt><dd>${ideal(r.Np)}${r.Np[0] > 1 ? ', norm ' + r.Np[0] : ''}</dd>
