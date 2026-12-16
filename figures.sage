@@ -36,7 +36,7 @@ def parity(BT, M):
     return int(BT.distance_to_origin(M)) % 2
 
 
-def domain_tikz(X, dx=1.25, dy=0.42):
+def domain_tikz(X, dx=1.05, dy=0.42):
     r"""
     The fundamental domain of ``X`` and the vertices adjacent to it, drawn as a
     tree growing to the right from the standard vertex. Each boundary vertex
