@@ -48,14 +48,17 @@ Tabulation of the 𝔭-adically uniformized Shimura curves of genus ≤ 3
 
 - `candidates.py`: the Selberg–Zograf bound and the list of candidate triples
   `(𝔭, 𝔑⁻, 𝔑⁺)` over a given field.
-- `sage tabulate.sage FIELDS.json OUTDIR [G] [NCPUS]`: lists the candidates over
-  every field of `FIELDS.json` (LMFDB format), up to automorphisms of `F`, and
-  runs `compute_quotient(max_genus=G)` on each of them.
+- `python3 fetch_fields.py [OUT]` downloads from the LMFDB the totally real
+  fields within the discriminant bounds of Section 5.2 (degrees 1 to 9) and
+  writes them to `data/fields.json`.
+- `sage tabulate.sage data/fields.json OUTDIR [G] [NCPUS]`: lists the candidates
+  over every field of `fields.json`, up to automorphisms of `F`, and runs
+  `compute_quotient(max_genus=G)` on each of them.
 - `sage rerun_bad.sage OUTDIR [G] [NCPUS] [TIMEOUT] [STACK_GB]` recomputes the
   candidates that ended in an error (PARI stack overflow) or a timeout, with a
   larger PARI stack; `sage rerun_bad.sage OUTDIR --merge` merges the new rows.
-- `sage summarize.sage OUTDIR 3` prints Table 1 and writes `genus_le_3.jsonl`;
-  `sage compare_voight.sage shimbound-tables.txt genus_le_3.jsonl FIELDS.json`
+- `sage summarize.sage OUTDIR 3` prints Table 2 and writes `genus_le_3.jsonl`;
+  `sage compare_voight.sage shimbound-tables.txt genus_le_3.jsonl data/fields.json`
   compares it with Voight's list of Shimura curves of genus ≤ 2.
 - `check_signatures.m` (Magma) checks the curves where we differ from Voight,
   and `check_norm_one_genus.m` computes the genus of the norm-one group from
@@ -64,6 +67,11 @@ Tabulation of the 𝔭-adically uniformized Shimura curves of genus ≤ 3
   graphs of the triples of genus ≤ 3, with the orders of the stabilizers of
   their vertices and edges, and writes `data/graphs_genus_le_3.jsonl`. It takes
   about 6.5 core-hours.
+- `sage paper_checks.sage [data]` checks every number stated in Section 5 of the
+  article against the files in `data/` (field counts, candidates and running
+  times, Table 2, the test with several primes for the same curve, the type
+  numbers, the comparison of the two types, and the comparison with Sage over
+  `Q`). It takes less than a minute.
 - `python3 docs/build_data.py` writes `docs/data.json`, the data of the website
   (`docs/index.html`, served by GitHub Pages from the `docs` directory).
 - `timing.sage` produces the timing figure, and `sage figures.sage [OUTDIR]` draws
@@ -71,7 +79,8 @@ Tabulation of the 𝔭-adically uniformized Shimura curves of genus ≤ 3
   `BruhatTitsTreeNF.vertex_label`: the word `∞^a r_0 r_1 ... r_{b-1}` of the
   geodesic from the standard vertex.
 
-Data (`data/`): `genus_le_3.jsonl` has one row per triple whose quotient has
+Data (`data/`): `fields.json` is the list of fields used;
+`genus_le_3.jsonl` has one row per triple whose quotient has
 genus ≤ 3 (field, ideals, genus, numbers of vertices and edges, Euler
 characteristic); `graphs_genus_le_3.jsonl` has the same rows together with the
 quotient graphs: `vertices` (stabilizer order `stab`, including −1, and the
@@ -87,7 +96,8 @@ characteristic. For these triples `types` contains the graph of each class, and
 `neighbour` is the prime used to obtain it (see `type_representatives`).
 `type_numbers.json` lists the number of classes for every triple. The maximal
 order is computed by PARI with a fixed random seed, so the computations are
-reproducible. In the tabulation run, the order depended on PARI's random state.
+reproducible with a given version of Sage and PARI; with other versions the
+graphs may come out with a different numbering of the vertices. In the tabulation run, the order depended on PARI's random state.
 For these 67 triples `tabulated_size` records the size of the graph found
 then; it is always one of the graphs in `types`.
 `all_candidates.jsonl.gz` has the 17828 candidates with their

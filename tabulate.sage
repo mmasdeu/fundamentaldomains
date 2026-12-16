@@ -2,9 +2,10 @@
 #
 # Usage:  sage tabulate.sage FIELDS.json OUTDIR [G] [NCPUS]
 #
-# FIELDS.json is a dictionary {degree: [{"label", "coeffs", "disc_abs"}, ...]}
-# (for instance downloaded from the LMFDB, which is complete for totally real
-# fields of degree <= 7 well beyond the discriminant bounds used here).
+# FIELDS.json is a dictionary {degree: [{"label", "coeffs", "disc_abs"}, ...]}.
+# The list used for the article is data/fields.json, downloaded from the LMFDB
+# (which is complete for totally real fields in these ranges) by
+# fetch_fields.py.
 #
 # Phase 1 (parallel over fields): every triple (P, N^-, N^+) satisfying the
 # Selberg-Zograf inequality C_F Phi(P) Phi(N^-) Psi(N^+) < G + 1 is listed
