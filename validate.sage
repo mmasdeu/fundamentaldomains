@@ -85,20 +85,20 @@ for P, Nm, Np, label in cases:
     X = BruhatTitsQuotientNF(P, Nm, Np)
     chi, chi0 = X.euler_characteristic(), X.expected_euler_characteristic()
     check(chi == chi0, "%s: genus %s, V=%s, E=%s, chi=%s (expected %s)"
-          % (label, X.genus(), X.get_num_verts(), len(X.get_edge_list()),
+          % (label, X.genus(), X.get_num_verts(), X.get_num_edges(),
              chi, chi0))
 
 print("== 3. examples of the article ==")
 Q97.<r> = QuadraticField(97)
 X = BruhatTitsQuotientNF(Q97.ideal(10 - r), 1)
-check((X.genus(), X.get_num_verts(), len(X.get_edge_list())) == (5, 8, 12),
+check((X.genus(), X.get_num_verts(), X.get_num_edges()) == (5, 8, 12),
       "Q(sqrt97), p=(10-sqrt97): genus 5, 8 vertices, 12 edges")
 Q5.<r> = QuadraticField(5)
 t = time.time()
 X = BruhatTitsQuotientNF(Q5.ideal(3/2*r - 1/2), 21)
 X.compute_quotient()
 t = time.time() - t
-check((X.genus(), X.get_num_verts(), len(X.get_edge_list())) == (65, 16, 80),
+check((X.genus(), X.get_num_verts(), X.get_num_edges()) == (65, 16, 80),
       "Q(sqrt5), N(p)=11, N-=21: genus 65, 16 vertices, 80 edges (%.1fs)" % t)
 check(X.euler_characteristic() == X.expected_euler_characteristic(),
       "Q(sqrt5), N(p)=11, N-=21: Euler characteristic")

@@ -166,7 +166,7 @@ footer{border-top:3px solid var(--ink);color:var(--grey);font-size:14px}
 <pre id="code1">sage: from btquotients_nf import BruhatTitsQuotientNF
 sage: F.&lt;r&gt; = QuadraticField(97)
 sage: X = BruhatTitsQuotientNF(F.ideal(10 - r), 1, 1)
-sage: X.genus(), X.get_num_verts(), len(X.get_edge_list())
+sage: X.genus(), X.get_num_verts(), X.get_num_edges()
 (5, 8, 12)
 sage: X.euler_characteristic() == X.expected_euler_characteristic()
 True</pre>

@@ -73,7 +73,7 @@ def recompute(r_json):
         X.compute_quotient(max_genus=G)
         r.update({"status": "computed", "genus": int(X.genus()),
                   "num_vertices": int(X.get_num_verts()),
-                  "num_edges": int(len(X.get_edge_list()))})
+                  "num_edges": int(X.get_num_edges())})
         chi = X.euler_characteristic()
         chi0 = X.expected_euler_characteristic()
         cancel_alarm()

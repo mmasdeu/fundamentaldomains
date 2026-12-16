@@ -685,6 +685,84 @@ class BruhatTitsTreeNF(BruhatTitsTree):
         v = self.vertex(v)
         return ZZ(self._loc.val(v.determinant()))
 
+    def vertex_path(self, v):
+        r"""
+        Return the geodesic from the standard vertex to the vertex ``v``.
+
+        The vertex represented by
+        `\left(\begin{smallmatrix}\pi^a&0\\ r&\pi^b\end{smallmatrix}\right)`
+        (see :meth:`vertex`) is reached from the standard vertex by `a` steps
+        towards the end `\infty` of the tree, followed by `b` steps determined
+        by the `\pi`-adic digits `r = r_0 + r_1\pi + \cdots + r_{b-1}\pi^{b-1}`,
+        with `r_i` in the set of :meth:`LocalPrimeData.residue_representatives`
+        (and `r_0 \neq 0` if `a > 0`).
+
+        OUTPUT: a pair ``(a, digits)``, where ``digits`` is the list of the
+        indices of `r_0, \ldots, r_{b-1}` in the list of residue representatives
+
+        EXAMPLES::
+
+            sage: from btquotients_nf import BruhatTitsTreeNF
+            sage: T = BruhatTitsTreeNF(3)
+            sage: T.vertex_path(Matrix(QQ, 2, 2, [1, 0, 21, 27]))
+            (0, [0, 1, 2])
+            sage: T.vertex_path(Matrix(QQ, 2, 2, [9, 0, 7, 9]))
+            (2, [1, 2])
+            sage: T.vertex_path(1)
+            (0, [])
+        """
+        loc = self._loc
+        v = self.vertex(v)
+        a = ZZ(loc.val(v[0, 0]))
+        b = ZZ(loc.val(v[1, 1]))
+        reps = loc.residue_representatives()
+        r = v[1, 0]
+        digits = []
+        for k in range(b, 0, -1):
+            d = loc.reduce(r, 1)
+            digits.append(reps.index(d))
+            r = loc.reduce((r - d) / self._pi, k - 1)
+        return a, digits
+
+    def vertex_label(self, v, latex=False):
+        r"""
+        Return a short label for the vertex ``v``: the word
+        `\infty^a r_0 r_1\cdots r_{b-1}` describing its geodesic from the
+        standard vertex (see :meth:`vertex_path`), and `\emptyset` for the
+        standard vertex. The digits `r_i` are written as the indices
+        `0, 1, \ldots, N\mathfrak{p}-1` of the residue representatives,
+        using the letters ``A``, ``B``, ... for the indices `10, 11, \ldots`.
+
+        INPUT:
+
+        - ``v`` -- a matrix representing a vertex
+        - ``latex`` -- boolean (default: ``False``); whether to return LaTeX code
+
+        EXAMPLES::
+
+            sage: from btquotients_nf import BruhatTitsTreeNF
+            sage: T = BruhatTitsTreeNF(3)
+            sage: T.vertex_label(Matrix(QQ, 2, 2, [1, 0, 21, 27]))
+            '012'
+            sage: T.vertex_label(Matrix(QQ, 2, 2, [9, 0, 7, 9]))
+            '∞∞12'
+            sage: T.vertex_label(Matrix(QQ, 2, 2, [9, 0, 7, 9]), latex=True)
+            '\\infty^{2}\\mathrm{12}'
+            sage: T.vertex_label(1, latex=True)
+            '\\emptyset'
+            sage: BruhatTitsTreeNF(11).vertex_label(Matrix(QQ, 2, 2, [1, 0, 10, 11]))
+            'A'
+        """
+        a, digits = self.vertex_path(v)
+        symbols = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        word = "".join(symbols[d] for d in digits)
+        if latex:
+            if a == 0 and not digits:
+                return r"\emptyset"
+            inf = "" if a == 0 else (r"\infty" if a == 1 else r"\infty^{%s}" % a)
+            return inf + (r"\mathrm{%s}" % word if word else "")
+        return "∞" * a + word
+
     def _vertex_from_columns(self, cols):
         r"""
         Return the normalized vertex attached to the lattice spanned by the
@@ -2071,11 +2149,23 @@ class BruhatTitsQuotientNF(BruhatTitsQuotient):
         """
         return len(self.get_vertex_list())
 
+    def get_num_edges(self):
+        r"""
+        Return the number of (unoriented) edges of the quotient graph.
+
+        EXAMPLES::
+
+            sage: X = BruhatTitsQuotientNF(5, 13)
+            sage: X.get_num_verts(), X.get_num_edges(), X.genus()
+            (2, 6, 5)
+        """
+        return len(self.get_edge_list())
+
     def get_num_ordered_edges(self):
         r"""
         Return the number of oriented edges of the quotient graph.
         """
-        return 2 * len(self.get_edge_list())
+        return 2 * self.get_num_edges()
 
     def euler_characteristic(self):
         r"""

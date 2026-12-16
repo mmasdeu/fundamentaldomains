@@ -130,7 +130,7 @@ def compute_one(r):
         cancel_alarm()
         r.update({"status": "computed", "genus": int(X.genus()),
                   "num_vertices": int(X.get_num_verts()),
-                  "num_edges": int(len(X.get_edge_list()))})
+                  "num_edges": int(X.get_num_edges())})
         try:
             alarm(TIMEOUT)
             chi = X.euler_characteristic()

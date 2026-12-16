@@ -25,7 +25,7 @@ It needs only Sage and PARI, not Magma. It has been tested with SageMath 10.6
 sage: from btquotients_nf import BruhatTitsQuotientNF
 sage: F.<r> = QuadraticField(5)
 sage: X = BruhatTitsQuotientNF(F.ideal(3/2*r - 1/2), 21)   # p, N^-, (N^+)
-sage: X.genus(), X.get_num_verts(), len(X.get_edge_list())
+sage: X.genus(), X.get_num_verts(), X.get_num_edges()
 (65, 16, 80)
 sage: X.euler_characteristic() == X.expected_euler_characteristic()
 True
@@ -63,7 +63,10 @@ Tabulation of the 𝔭-adically uniformized Shimura curves of genus ≤ 3
   about 5 core-hours.
 - `python3 docs/build_data.py` writes `docs/data.json`, the data of the website
   (`docs/index.html`, served by GitHub Pages from the `docs` directory).
-- `timing.sage` produces the timing figure.
+- `timing.sage` produces the timing figure, and `sage figures.sage [OUTDIR]` draws
+  the other figures of Section 4 as TikZ pictures. Vertices are labelled by
+  `BruhatTitsTreeNF.vertex_label`: the word `∞^a r_0 r_1 ... r_{b-1}` of the
+  geodesic from the standard vertex.
 
 Data (`data/`): `genus_le_3.jsonl` has one row per triple whose quotient has
 genus ≤ 3 (field, ideals, genus, numbers of vertices and edges, Euler
