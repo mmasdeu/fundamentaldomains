@@ -1,0 +1,14 @@
+{
+  "title": "Fundamental domains for quaternionic p-arithmetic groups over totally real fields: code and data",
+  "upload_type": "software",
+  "description": "<p>SageMath implementation of the algorithms of the article <em>Fundamental domains for quaternionic p-arithmetic groups over totally real fields</em> by M. Masdeu and E. Torrents: a fundamental domain, with its boundary data, for the action of the norm-one group of an Eichler O_F[1/p]-order of a totally definite quaternion algebra on the Bruhat-Tits tree, for any totally real field F and any prime p. It includes the scripts and the data of the tabulation of the p-adically uniformized Shimura curves of genus at most 3, and the website that displays them.</p><p>The module btquotients_nf.py is licensed under the GNU General Public License, version 3 or later; the rest of the repository under CC BY 4.0.</p>",
+  "creators": [
+    {"name": "Masdeu, Marc", "affiliation": "Universitat Autònoma de Barcelona"},
+    {"name": "Torrents, Eloi", "affiliation": "Universitat Autònoma de Barcelona"}
+  ],
+  "license": "cc-by-4.0",
+  "keywords": ["Bruhat-Tits tree", "quaternion algebras", "Shimura curves", "p-adic uniformization", "fundamental domains", "SageMath"],
+  "related_identifiers": [
+    {"identifier": "https://mmasdeu.github.io/fundamentaldomains/", "relation": "isDocumentedBy", "resource_type": "other"}
+  ]
+}

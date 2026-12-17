@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite the article and this archive."
+title: "Fundamental domains for quaternionic p-arithmetic groups over totally real fields: code and data"
+type: software
+authors:
+  - family-names: Masdeu
+    given-names: Marc
+    affiliation: Universitat Autònoma de Barcelona
+  - family-names: Torrents
+    given-names: Eloi
+    affiliation: Universitat Autònoma de Barcelona
+repository-code: "https://github.com/mmasdeu/fundamentaldomains"
+url: "https://mmasdeu.github.io/fundamentaldomains/"
+license:
+  - CC-BY-4.0
+  - GPL-3.0-or-later
+keywords:
+  - Bruhat-Tits tree
+  - quaternion algebras
+  - Shimura curves
+  - p-adic uniformization
+  - SageMath
