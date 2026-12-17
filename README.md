@@ -1,5 +1,7 @@
 # Fundamental domains for quaternionic 𝔭-arithmetic groups over totally real fields
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25319110.svg)](https://doi.org/10.5281/zenodo.25319110)
+
 Code and data for the article by Marc Masdeu and Eloi Torrents, *Fundamental
 domains for quaternionic 𝔭-arithmetic groups over totally real fields*.
 
@@ -112,6 +114,14 @@ then; it is always one of the graphs in `types`.
 `all_candidates.jsonl.gz` has the 17828 candidates with their
 status (`computed` or `genus_exceeds_bound`) and running times. The full run took
 about 95 core-hours.
+
+## Citation
+
+Version 1.0.0, which accompanies the article, is archived at Zenodo:
+M. Masdeu and E. Torrents, *Fundamental domains for quaternionic 𝔭-arithmetic
+groups over totally real fields: code and data*, version 1.0.0,
+[doi:10.5281/zenodo.25319110](https://doi.org/10.5281/zenodo.25319110).
+See also `CITATION.cff`.
 
 ## License
 
