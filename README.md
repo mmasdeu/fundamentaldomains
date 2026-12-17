@@ -65,8 +65,12 @@ Tabulation of the 𝔭-adically uniformized Shimura curves of genus ≤ 3
   Magma's group of units of totally positive norm.
 - `sage export_graphs.sage [IN] [OUT] [NCPUS] [STACK_GB]` recomputes the quotient
   graphs of the triples of genus ≤ 3, with the orders of the stabilizers of
-  their vertices and edges, and writes `data/graphs_genus_le_3.jsonl`. It takes
-  about 6.5 core-hours.
+  their vertices and edges, and writes `data/graphs_genus_le_3.jsonl` and
+  `data/type_numbers.json` in their final form (rows in the order of
+  `genus_le_3.jsonl`). It takes about 6.5 core-hours, and can be resumed.
+  Running it on a finished output only rewrites it, so
+  `sage export_graphs.sage data/genus_le_3.jsonl data/graphs_genus_le_3.jsonl`
+  leaves the published file unchanged.
 - `sage paper_checks.sage [data]` checks every number stated in Section 5 of the
   article against the files in `data/` (field counts, candidates and running
   times, Table 2, the test with several primes for the same curve, the type
@@ -92,13 +96,18 @@ classes over `O_F[1/𝔭]` are indexed by the narrow class group of `F` modulo
 squares and the classes of the primes dividing `𝔭𝔑⁻` (and those dividing `𝔑⁺`
 to an odd power). For 67 of the 1015 triples there are two classes, and the two
 groups give different quotient graphs, with the same genus and Euler
-characteristic. For these triples `types` contains the graph of each class, and
-`neighbour` is the prime used to obtain it (see `type_representatives`).
+characteristic. `types` contains the graph of each class (a single one when
+`type_number` is 1), and `neighbour` is the prime used to obtain it (see
+`type_representatives`); `vertices`, `edges`, `num_vertices` and `num_edges` are
+those of the first class.
 `type_numbers.json` lists the number of classes for every triple. The maximal
 order is computed by PARI with a fixed random seed, so the computations are
-reproducible with a given version of Sage and PARI; with other versions the
-graphs may come out with a different numbering of the vertices. In the tabulation run, the order depended on PARI's random state.
-For these 67 triples `tabulated_size` records the size of the graph found
+reproducible with a given version of Sage and PARI (the data were computed
+with SageMath 10.6). With other versions the order may be replaced by a
+conjugate one, and the graphs come out isomorphic, possibly with another
+numbering of the vertices and the two parities exchanged. In the tabulation
+run, the order depended on PARI's random state. For the 67 triples with two
+classes `tabulated_size` records the size of the graph found
 then; it is always one of the graphs in `types`.
 `all_candidates.jsonl.gz` has the 17828 candidates with their
 status (`computed` or `genus_exceeds_bound`) and running times. The full run took
